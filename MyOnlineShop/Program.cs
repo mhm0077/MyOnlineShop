@@ -6,23 +6,30 @@ using MyOnlineShop.Data;
 using MyOnlineShop.Models;
 using MyOnlineShop.Services;
 
-// اطمینان از اجرای LocalDB قبل از اتصال
-try
-{
-    using var proc = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-    {
-        FileName = "sqllocaldb",
-        Arguments = "start ProjectModels",
-        RedirectStandardOutput = true,
-        UseShellExecute = false,
-        CreateNoWindow = true
-    });
-    proc?.WaitForExit(8000);
-    await Task.Delay(2000); // صبر برای آماده شدن کامل instance
-}
-catch { /* sqllocaldb نصب نیست یا production است */ }
-
 var builder = WebApplication.CreateBuilder(args);
+
+// تشخیص provider: اگه DATABASE_URL وجود داشت (Railway) → PostgreSQL، وگرنه → SQL Server
+var databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL");
+var usePostgres = !string.IsNullOrEmpty(databaseUrl);
+
+if (!usePostgres)
+{
+    // اطمینان از اجرای LocalDB قبل از اتصال
+    try
+    {
+        using var proc = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = "sqllocaldb",
+            Arguments = "start ProjectModels",
+            RedirectStandardOutput = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        });
+        proc?.WaitForExit(8000);
+        await Task.Delay(2000);
+    }
+    catch { }
+}
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
@@ -36,11 +43,22 @@ builder.Services.AddAuthentication(options =>
 })
 .AddIdentityCookies();
 
+static void ConfigureDb(DbContextOptionsBuilder options, bool postgres, string? pgUrl, string? sqlConn)
+{
+    if (postgres && pgUrl != null)
+        options.UseNpgsql(pgUrl);
+    else
+        options.UseSqlServer(sqlConn);
+}
+
+var pgConn = databaseUrl;
+var sqlConn = builder.Configuration.GetConnectionString("DefaultConnection");
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    ConfigureDb(options, usePostgres, pgConn, sqlConn));
 
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")),
+    ConfigureDb(options, usePostgres, pgConn, sqlConn),
     ServiceLifetime.Scoped);
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
