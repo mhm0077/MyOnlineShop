@@ -118,7 +118,7 @@
 </section>
 
 <!-- ===== CATEGORIES ===== -->
-<section class="py-6">
+<section class="cat-section">
     <div class="container">
         <div class="section-header2 mb-5">
             <div>
@@ -127,23 +127,28 @@
             </div>
             <a href="/products" class="btn btn-outline-olive btn-sm">مشاهده همه</a>
         </div>
-        <div class="row g-3">
+        <div class="cat-grid">
             @if (_categories != null)
             {
-                @foreach (var cat in _categories)
+                @for (int i = 0; i < _categories.Count; i++)
                 {
-                    <div class="col-6 col-md-4">
-                        <a href="/products?cat=@cat.Id" class="cat-card">
-                            <div class="cat-card-icon">
-                                @if (cat.Name == "پوشاک") { <i class="bi bi-bag"></i> }
-                                else if (cat.Name == "الکترونیک") { <i class="bi bi-cpu"></i> }
-                                else { <i class="bi bi-house"></i> }
-                            </div>
-                            <div class="cat-card-name">@cat.Name</div>
-                            <div class="cat-card-desc">@cat.Description</div>
-                            <i class="bi bi-arrow-left cat-card-arrow"></i>
-                        </a>
-                    </div>
+                    var cat = _categories[i];
+                    var idx = i;
+                    <a href="/products?cat=@cat.Id" class="cat-tile cat-tile--@(idx % 3)">
+                        <div class="cat-tile-bg"></div>
+                        <div class="cat-tile-icon">
+                            @if (cat.Name == "پوشاک") { <i class="bi bi-bag-heart"></i> }
+                            else if (cat.Name == "الکترونیک") { <i class="bi bi-cpu-fill"></i> }
+                            else { <i class="bi bi-house-heart"></i> }
+                        </div>
+                        <div class="cat-tile-content">
+                            <div class="cat-tile-name">@cat.Name</div>
+                            <div class="cat-tile-desc">@cat.Description</div>
+                        </div>
+                        <div class="cat-tile-cta">
+                            خرید کنید <i class="bi bi-arrow-left ms-1"></i>
+                        </div>
+                    </a>
                 }
             }
         </div>
