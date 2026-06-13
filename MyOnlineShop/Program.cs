@@ -64,6 +64,7 @@ builder.Services.AddHttpClient();
 builder.Services.AddScoped<ZarinPalService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<CartService>();
+builder.Services.AddScoped<CartStateService>();
 builder.Services.AddScoped<OrderService>();
 
 var app = builder.Build();

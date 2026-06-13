@@ -443,6 +443,104 @@ namespace MyOnlineShop.Migrations
                     b.HasIndex("CategoryId");
 
                     b.ToTable("Products");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CategoryId = 2,
+                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(2134),
+                            Description = "هدفون حرفه‌ای با کیفیت صدای عالی و باتری ۳۰ ساعته",
+                            ImageUrl = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80",
+                            IsActive = true,
+                            Name = "هدفون بی‌سیم پرو",
+                            Price = 1850000m,
+                            Stock = 25
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CategoryId = 2,
+                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(3190),
+                            Description = "ساعت هوشمند ضدآب با صفحه AMOLED و ردیاب سلامتی",
+                            ImageUrl = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80",
+                            IsActive = true,
+                            Name = "ساعت هوشمند اسپورت",
+                            Price = 3200000m,
+                            Stock = 15
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CategoryId = 1,
+                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(3194),
+                            Description = "تی‌شرت ۱۰۰٪ پنبه با طراحی مدرن، مناسب برای روزهای گرم",
+                            ImageUrl = "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&q=80",
+                            IsActive = true,
+                            Name = "تی‌شرت کتان مردانه",
+                            Price = 320000m,
+                            Stock = 50
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CategoryId = 1,
+                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(3196),
+                            Description = "کیف زنانه از چرم طبیعی با طراحی ایرانی و دوخت دست",
+                            ImageUrl = "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400&q=80",
+                            IsActive = true,
+                            Name = "کیف چرم دست‌دوز",
+                            Price = 980000m,
+                            Stock = 12
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CategoryId = 3,
+                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(3198),
+                            Description = "ماگ دوجداره با طرح‌های اکسکلوسیو، ظرفیت ۴۰۰ میلی‌لیتر",
+                            ImageUrl = "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=400&q=80",
+                            IsActive = true,
+                            Name = "ماگ سرامیکی طرح‌دار",
+                            Price = 185000m,
+                            Stock = 80
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CategoryId = 2,
+                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(3199),
+                            Description = "اسپیکر قابل حمل با صدای ۳۶۰ درجه و باتری ۱۲ ساعته",
+                            ImageUrl = "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&q=80",
+                            IsActive = true,
+                            Name = "اسپیکر بلوتوث مینیمال",
+                            Price = 1150000m,
+                            Stock = 30
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CategoryId = 3,
+                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(3201),
+                            Description = "ملحفه ۲۰۰ رشته نخ بلند مصری، نرم و بادوام",
+                            ImageUrl = "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400&q=80",
+                            IsActive = true,
+                            Name = "ست ملحفه نخ بلند",
+                            Price = 650000m,
+                            Stock = 20
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CategoryId = 1,
+                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(3203),
+                            Description = "عینک آفتابی با فریم فلزی سبک و لنز پلاریزه UV400",
+                            ImageUrl = "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&q=80",
+                            IsActive = true,
+                            Name = "عینک آفتابی UV400",
+                            Price = 420000m,
+                            Stock = 35
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

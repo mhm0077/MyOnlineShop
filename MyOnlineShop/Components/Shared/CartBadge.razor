@@ -1,6 +1,8 @@
 @using Microsoft.EntityFrameworkCore
 @inject IDbContextFactory<AppDbContext> DbFactory
 @inject AuthenticationStateProvider AuthState
+@inject CartStateService CartState
+@implements IDisposable
 @rendermode InteractiveServer
 
 <a href="/cart" class="btn btn-outline-olive position-relative">
@@ -13,16 +15,34 @@
 
 @code {
     private int _count;
+    private string? _userId;
 
     protected override async Task OnInitializedAsync()
     {
-        var auth = await AuthState.GetAuthenticationStateAsync();
-        var userId = auth.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-        if (userId == null) return;
+        CartState.OnCartChanged += OnCartChanged;
 
+        var auth = await AuthState.GetAuthenticationStateAsync();
+        _userId = auth.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        await RefreshCount();
+    }
+
+    private async void OnCartChanged()
+    {
+        await RefreshCount();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task RefreshCount()
+    {
+        if (_userId == null) return;
         await using var db = await DbFactory.CreateDbContextAsync();
         _count = await db.CartItems
-            .Where(c => c.UserId == userId)
+            .Where(c => c.UserId == _userId)
             .SumAsync(c => c.Quantity);
+    }
+
+    public void Dispose()
+    {
+        CartState.OnCartChanged -= OnCartChanged;
     }
 }

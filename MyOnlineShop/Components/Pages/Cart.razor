@@ -1,6 +1,7 @@
 @page "/cart"
 @using Microsoft.AspNetCore.Authorization
 @inject CartService CartService
+@inject CartStateService CartState
 @inject AuthenticationStateProvider AuthState
 @inject NavigationManager Nav
 @attribute [Authorize]
@@ -148,5 +149,6 @@
         if (!success && error != null) _qtyErrors[id] = error;
         else _qtyErrors.Remove(id);
         if (_userId != null) _items = await CartService.GetCartAsync(_userId);
+        CartState.NotifyCartChanged();
     }
 }

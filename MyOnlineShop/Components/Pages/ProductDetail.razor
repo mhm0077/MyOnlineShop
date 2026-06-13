@@ -1,6 +1,7 @@
 @page "/products/{Id:int}"
 @inject ProductService ProductService
 @inject CartService CartService
+@inject CartStateService CartState
 @inject AuthenticationStateProvider AuthState
 @inject NavigationManager Nav
 @rendermode InteractiveAuto
@@ -164,6 +165,7 @@
 
         if (success)
         {
+            CartState.NotifyCartChanged();
             _added = true;
             await Task.Delay(2000);
             _added = false;
