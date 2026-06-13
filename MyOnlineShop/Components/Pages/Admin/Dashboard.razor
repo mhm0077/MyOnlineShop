@@ -1,0 +1,72 @@
+@page "/admin"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+@attribute [Authorize(Roles = "Admin")]
+@layout AdminLayout
+@rendermode InteractiveServer
+
+<PageTitle>داشبورد - پنل مدیریت</PageTitle>
+
+<h4 class="page-title mb-4"><i class="bi bi-speedometer2 me-2"></i>داشبورد</h4>
+
+<div class="row g-4 mb-5">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <i class="bi bi-box stat-icon"></i>
+            <div class="stat-value">@_productCount</div>
+            <div class="stat-label">محصولات</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <i class="bi bi-tags stat-icon"></i>
+            <div class="stat-value">@_categoryCount</div>
+            <div class="stat-label">دسته‌بندی‌ها</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <i class="bi bi-people stat-icon"></i>
+            <div class="stat-value">@_userCount</div>
+            <div class="stat-label">کاربران</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <i class="bi bi-receipt stat-icon"></i>
+            <div class="stat-value">@_orderCount</div>
+            <div class="stat-label">سفارشات</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h6><i class="bi bi-box me-2"></i>دسترسی سریع</h6>
+            </div>
+            <div class="admin-card-body d-flex flex-column gap-2">
+                <a href="/admin/products/create" class="btn btn-olive">
+                    <i class="bi bi-plus-circle me-2"></i>افزودن محصول جدید
+                </a>
+                <a href="/admin/categories/create" class="btn btn-outline-olive">
+                    <i class="bi bi-plus-circle me-2"></i>افزودن دسته‌بندی جدید
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int _productCount, _categoryCount, _userCount, _orderCount;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _productCount = await Db.Products.CountAsync(p => p.IsActive);
+        _categoryCount = await Db.Categories.CountAsync();
+        _userCount = await Db.Users.CountAsync();
+        _orderCount = await Db.Orders.CountAsync();
+    }
+}

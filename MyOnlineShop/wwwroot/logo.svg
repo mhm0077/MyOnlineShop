@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5C6E3A"/>
+      <stop offset="100%" stop-color="#2e3d1a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c8de82"/>
+      <stop offset="100%" stop-color="#eaf5a0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Icon Container -->
+  <rect width="60" height="60" rx="16" fill="url(#bg)"/>
+
+  <!-- M — دو ستون عمودی + V وسط -->
+  <!-- ستون چپ -->
+  <rect x="10" y="13" width="8" height="34" rx="3" fill="url(#accent)"/>
+  <!-- ستون راست -->
+  <rect x="42" y="13" width="8" height="34" rx="3" fill="url(#accent)"/>
+  <!-- شاخه چپ V -->
+  <path d="M18 13 L30 35 L22 35 L10 13 Z" fill="url(#accent)"/>
+  <!-- شاخه راست V -->
+  <path d="M42 13 L30 35 L38 35 L50 13 Z" fill="url(#accent)"/>
+
+  <!-- نام برند -->
+  <text x="74" y="42"
+        font-family="'Segoe UI', system-ui, sans-serif"
+        font-size="28"
+        font-weight="800"
+        letter-spacing="-1"
+        fill="#2e3d1a">m2</text>
+
+  <text x="116" y="42"
+        font-family="'Segoe UI', system-ui, sans-serif"
+        font-size="28"
+        font-weight="300"
+        letter-spacing="3"
+        fill="#5C6E3A">studio</text>
+</svg>

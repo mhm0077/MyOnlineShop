@@ -1,0 +1,213 @@
+@page "/admin/customers"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+@inject UserManager<AppUser> UserManager
+@attribute [Authorize(Roles = "Admin")]
+@layout AdminLayout
+@rendermode InteractiveServer
+
+<PageTitle>مشتریان - پنل مدیریت</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="page-title mb-0"><i class="bi bi-people me-2"></i>مشتریان</h4>
+    <span class="badge bg-olive-soft text-olive fs-6 px-3 py-2">@(_customers?.Count ?? 0) کاربر</span>
+</div>
+
+<!-- Search -->
+<div class="filter-bar mb-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-md-5">
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control" placeholder="جستجو بر اساس نام، ایمیل یا موبایل..."
+                       @bind="_search" @bind:event="oninput" @onkeyup="Filter" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (_selected != null)
+{
+    <!-- Customer Detail Modal -->
+    <div class="modal-overlay" @onclick="() => _selected = null">
+        <div class="customer-detail-modal" @onclick:stopPropagation>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="mb-0 fw-bold">اطلاعات مشتری</h5>
+                <button class="btn-icon" @onclick="() => _selected = null"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="customer-info-grid">
+                <div class="customer-info-avatar">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+                <div class="customer-info-name">@(_selected.FullName ?? "بدون نام")</div>
+                <div class="customer-info-role">
+                    @if (_selected.IsAdmin)
+                    {
+                        <span class="badge bg-olive">ادمین</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-olive-soft text-olive">مشتری</span>
+                    }
+                </div>
+            </div>
+            <div class="info-list mt-3">
+                <div class="info-list-item">
+                    <i class="bi bi-envelope"></i>
+                    <span class="info-list-label">ایمیل</span>
+                    <span class="info-list-value">@_selected.Email</span>
+                </div>
+                <div class="info-list-item">
+                    <i class="bi bi-phone"></i>
+                    <span class="info-list-label">موبایل</span>
+                    <span class="info-list-value">@(_selected.PhoneNumber ?? "—")</span>
+                </div>
+                <div class="info-list-item">
+                    <i class="bi bi-geo-alt"></i>
+                    <span class="info-list-label">آدرس</span>
+                    <span class="info-list-value">@(_selected.Address ?? "—")</span>
+                </div>
+                <div class="info-list-item">
+                    <i class="bi bi-calendar3"></i>
+                    <span class="info-list-label">تاریخ ثبت‌نام</span>
+                    <span class="info-list-value">@_selected.RegisteredAt.ToString("yyyy/MM/dd")</span>
+                </div>
+                <div class="info-list-item">
+                    <i class="bi bi-receipt"></i>
+                    <span class="info-list-label">تعداد سفارشات</span>
+                    <span class="info-list-value fw-bold text-olive">@_selected.OrderCount سفارش</span>
+                </div>
+                <div class="info-list-item">
+                    <i class="bi bi-cash-stack"></i>
+                    <span class="info-list-label">مجموع خرید</span>
+                    <span class="info-list-value fw-bold text-olive">@_selected.TotalSpent.ToString("N0") تومان</span>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="admin-card">
+    <div class="admin-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover admin-table mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>نام</th>
+                        <th>ایمیل</th>
+                        <th>موبایل</th>
+                        <th>تاریخ ثبت‌نام</th>
+                        <th>سفارشات</th>
+                        <th>مجموع خرید</th>
+                        <th>نقش</th>
+                        <th>جزئیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (_filtered == null)
+                    {
+                        <tr><td colspan="9" class="text-center py-4"><div class="spinner-border text-olive"></div></td></tr>
+                    }
+                    else if (!_filtered.Any())
+                    {
+                        <tr><td colspan="9" class="text-center py-4 text-muted">کاربری یافت نشد</td></tr>
+                    }
+                    else
+                    {
+                        int i = 1;
+                        @foreach (var c in _filtered)
+                        {
+                            <tr>
+                                <td class="text-muted small">@(i++)</td>
+                                <td class="fw-semibold">@(c.FullName ?? "—")</td>
+                                <td class="small">@c.Email</td>
+                                <td>@(c.PhoneNumber ?? "—")</td>
+                                <td class="small text-muted">@c.RegisteredAt.ToString("yyyy/MM/dd")</td>
+                                <td><span class="badge bg-olive-soft text-olive">@c.OrderCount</span></td>
+                                <td class="fw-semibold text-olive small">@c.TotalSpent.ToString("N0")</td>
+                                <td>
+                                    @if (c.IsAdmin)
+                                    {
+                                        <span class="badge bg-olive">ادمین</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">مشتری</span>
+                                    }
+                                </td>
+                                <td>
+                                    <button class="btn btn-outline-olive btn-xs" @onclick="() => _selected = c">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<CustomerViewModel>? _customers;
+    private List<CustomerViewModel>? _filtered;
+    private CustomerViewModel? _selected;
+    private string _search = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var users = await Db.Users.ToListAsync();
+        var orders = await Db.Orders.ToListAsync();
+        var adminIds = new HashSet<string>();
+
+        foreach (var u in users)
+        {
+            var roles = await UserManager.GetRolesAsync(u);
+            if (roles.Contains("Admin")) adminIds.Add(u.Id);
+        }
+
+        _customers = users.Select(u => new CustomerViewModel
+        {
+            Id = u.Id,
+            FullName = u.FullName,
+            Email = u.Email ?? string.Empty,
+            PhoneNumber = u.PhoneNumber,
+            Address = u.Address,
+            RegisteredAt = u.RegisteredAt,
+            IsAdmin = adminIds.Contains(u.Id),
+            OrderCount = orders.Count(o => o.UserId == u.Id),
+            TotalSpent = orders.Where(o => o.UserId == u.Id).Sum(o => o.TotalAmount)
+        }).OrderByDescending(c => c.RegisteredAt).ToList();
+
+        _filtered = _customers;
+    }
+
+    private void Filter()
+    {
+        if (string.IsNullOrWhiteSpace(_search))
+            _filtered = _customers;
+        else
+            _filtered = _customers?.Where(c =>
+                (c.FullName?.Contains(_search) ?? false) ||
+                c.Email.Contains(_search) ||
+                (c.PhoneNumber?.Contains(_search) ?? false)
+            ).ToList();
+    }
+
+    private sealed class CustomerViewModel
+    {
+        public string Id { get; set; } = string.Empty;
+        public string? FullName { get; set; }
+        public string Email { get; set; } = string.Empty;
+        public string? PhoneNumber { get; set; }
+        public string? Address { get; set; }
+        public DateTime RegisteredAt { get; set; }
+        public bool IsAdmin { get; set; }
+        public int OrderCount { get; set; }
+        public decimal TotalSpent { get; set; }
+    }
+}

@@ -1,0 +1,29 @@
+@page "/payment/failed"
+
+<PageTitle>پرداخت ناموفق - فروشگاه من</PageTitle>
+
+<div class="container py-5">
+    <div class="payment-result-card failed-card">
+        <div class="payment-result-icon failed">
+            <i class="bi bi-x-circle-fill"></i>
+        </div>
+        <h2 class="payment-result-title">پرداخت ناموفق</h2>
+        <p class="payment-result-desc">
+            @(Reason == "cancelled"
+                ? "پرداخت توسط شما لغو شد."
+                : "متأسفانه در پرداخت خطایی رخ داد. مبلغ از حساب شما کسر نشده است.")
+        </p>
+        <div class="payment-result-actions">
+            <a href="/cart" class="btn btn-olive">
+                <i class="bi bi-cart me-2"></i>بازگشت به سبد خرید
+            </a>
+            <a href="/" class="btn btn-outline-olive">
+                <i class="bi bi-house me-2"></i>صفحه اصلی
+            </a>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery] private string? Reason { get; set; }
+}

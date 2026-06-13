@@ -1,0 +1,65 @@
+@page "/payment/callback"
+@inject ZarinPalService ZarinPal
+@inject OrderService OrderService
+@inject AppDbContext Db
+@inject NavigationManager Nav
+
+<PageTitle>در حال تایید پرداخت...</PageTitle>
+
+<div class="container py-5 text-center">
+    @if (_processing)
+    {
+        <div class="payment-processing">
+            <div class="spinner-border text-olive mb-4" style="width:3rem;height:3rem"></div>
+            <h4>در حال تایید پرداخت...</h4>
+            <p class="text-muted">لطفاً صبر کنید</p>
+        </div>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "Authority")] private string? Authority { get; set; }
+    [SupplyParameterFromQuery(Name = "Status")]   private string? Status { get; set; }
+
+    private bool _processing = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (string.IsNullOrEmpty(Authority) || Status != "OK")
+        {
+            Nav.NavigateTo("/payment/failed?reason=cancelled", forceLoad: true);
+            return;
+        }
+
+        var pending = await Db.PendingOrders.FindAsync(Authority) ??
+                      Db.PendingOrders.FirstOrDefault(p => p.Authority == Authority);
+
+        if (pending == null || pending.IsProcessed)
+        {
+            Nav.NavigateTo("/payment/failed?reason=notfound", forceLoad: true);
+            return;
+        }
+
+        var verify = await ZarinPal.VerifyPaymentAsync(Authority, pending.AmountToman);
+
+        if (!verify.Success)
+        {
+            Nav.NavigateTo($"/payment/failed?reason=verify", forceLoad: true);
+            return;
+        }
+
+        var order = await OrderService.PlaceOrderAsync(pending.UserId, pending.ShippingAddress, pending.Notes);
+
+        if (order != null)
+        {
+            order.Status = MyOnlineShop.Models.OrderStatus.Processing;
+            pending.IsProcessed = true;
+            await Db.SaveChangesAsync();
+            Nav.NavigateTo($"/payment/success?orderId={order.Id}&refId={verify.RefId}", forceLoad: true);
+        }
+        else
+        {
+            Nav.NavigateTo("/payment/failed?reason=order", forceLoad: true);
+        }
+    }
+}

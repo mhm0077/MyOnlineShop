@@ -1,0 +1,38 @@
+@page "/payment/success"
+
+<PageTitle>پرداخت موفق - فروشگاه من</PageTitle>
+
+<div class="container py-5">
+    <div class="payment-result-card success-card">
+        <div class="payment-result-icon success">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <h2 class="payment-result-title">پرداخت موفق!</h2>
+        <p class="payment-result-desc">سفارش شما با موفقیت ثبت شد و در حال پردازش است.</p>
+
+        <div class="payment-result-details">
+            <div class="payment-detail-row">
+                <span>شماره سفارش</span>
+                <span class="fw-bold text-olive">#@OrderId</span>
+            </div>
+            <div class="payment-detail-row">
+                <span>کد پیگیری</span>
+                <span class="fw-bold">@RefId</span>
+            </div>
+        </div>
+
+        <div class="payment-result-actions">
+            <a href="/orders" class="btn btn-olive">
+                <i class="bi bi-box me-2"></i>مشاهده سفارشاتم
+            </a>
+            <a href="/" class="btn btn-outline-olive">
+                <i class="bi bi-house me-2"></i>بازگشت به خانه
+            </a>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery] private int? OrderId { get; set; }
+    [SupplyParameterFromQuery] private string? RefId { get; set; }
+}

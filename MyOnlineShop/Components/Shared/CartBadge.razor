@@ -1,0 +1,28 @@
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<AppDbContext> DbFactory
+@inject AuthenticationStateProvider AuthState
+@rendermode InteractiveServer
+
+<a href="/cart" class="btn btn-outline-olive position-relative">
+    <i class="bi bi-cart3"></i>
+    @if (_count > 0)
+    {
+        <span class="cart-badge">@(_count > 99 ? "99+" : _count.ToString())</span>
+    }
+</a>
+
+@code {
+    private int _count;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var auth = await AuthState.GetAuthenticationStateAsync();
+        var userId = auth.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (userId == null) return;
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+        _count = await db.CartItems
+            .Where(c => c.UserId == userId)
+            .SumAsync(c => c.Quantity);
+    }
+}

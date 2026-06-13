@@ -1,0 +1,152 @@
+@page "/Account/Register"
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<AppUser> UserManager
+@inject SignInManager<AppUser> SignInManager
+@inject NavigationManager Nav
+
+<PageTitle>ثبت‌نام - فروشگاه من</PageTitle>
+
+<div class="auth2-page">
+    <div class="auth2-left">
+        <div class="auth2-brand">
+            <a href="/" class="auth2-logo">
+                <i class="bi bi-shop"></i>
+                <span>فروشگاه من</span>
+            </a>
+        </div>
+        <div class="auth2-left-content">
+            <h1>به خانواده ما بپیوندید</h1>
+            <p>ثبت‌نام رایگان، خرید آسان، ارسال سریع به سراسر کشور.</p>
+            <div class="auth2-features">
+                <div class="auth2-feature"><i class="bi bi-check-circle-fill"></i>ثبت‌نام رایگان و سریع</div>
+                <div class="auth2-feature"><i class="bi bi-check-circle-fill"></i>۱۰٪ تخفیف اولین خرید</div>
+                <div class="auth2-feature"><i class="bi bi-check-circle-fill"></i>ارسال رایگان بالای ۵۰۰ هزار</div>
+            </div>
+        </div>
+        <div class="auth2-left-deco">
+            <i class="bi bi-person-hearts"></i>
+        </div>
+    </div>
+
+    <div class="auth2-right">
+        <div class="auth2-form-wrap">
+            <div class="auth2-form-header">
+                <h2>ایجاد حساب کاربری</h2>
+                <p>اطلاعات خود را وارد کنید</p>
+            </div>
+
+            @if (Errors.Any())
+            {
+                <div class="auth2-alert auth2-alert-error">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <div>
+                        @foreach (var e in Errors)
+                        {
+                            <div>@e</div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <form method="post" @formname="register" @onsubmit="HandleRegister">
+                <AntiforgeryToken />
+
+                <div class="auth2-row">
+                    <div class="auth2-field">
+                        <label>نام و نام خانوادگی</label>
+                        <div class="auth2-input-wrap">
+                            <i class="bi bi-person auth2-input-icon"></i>
+                            <input type="text" name="Input.FullName" placeholder="علی محمدی" required />
+                        </div>
+                    </div>
+                    <div class="auth2-field">
+                        <label>شماره موبایل</label>
+                        <div class="auth2-input-wrap">
+                            <i class="bi bi-phone auth2-input-icon"></i>
+                            <input type="tel" name="Input.PhoneNumber" placeholder="09123456789" required />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="auth2-field">
+                    <label>ایمیل</label>
+                    <div class="auth2-input-wrap">
+                        <i class="bi bi-envelope auth2-input-icon"></i>
+                        <input type="email" name="Input.Email" placeholder="example@email.com" required />
+                    </div>
+                </div>
+
+                <div class="auth2-row">
+                    <div class="auth2-field">
+                        <label>رمز عبور</label>
+                        <div class="auth2-input-wrap">
+                            <i class="bi bi-lock auth2-input-icon"></i>
+                            <input type="password" name="Input.Password" placeholder="حداقل ۶ کاراکتر" required />
+                        </div>
+                    </div>
+                    <div class="auth2-field">
+                        <label>تکرار رمز عبور</label>
+                        <div class="auth2-input-wrap">
+                            <i class="bi bi-lock-fill auth2-input-icon"></i>
+                            <input type="password" name="Input.ConfirmPassword" placeholder="••••••" required />
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="auth2-submit">
+                    <span>ایجاد حساب</span>
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+            </form>
+
+            <div class="auth2-divider"><span>یا</span></div>
+
+            <p class="auth2-switch">
+                حساب دارید؟
+                <a href="/Account/Login">وارد شوید</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm] private InputModel Input { get; set; } = new();
+    private List<string> Errors { get; set; } = [];
+
+    private async Task HandleRegister()
+    {
+        if (Input.Password != Input.ConfirmPassword)
+        {
+            Errors = ["رمز عبور و تکرار آن یکسان نیستند."];
+            return;
+        }
+
+        var user = new AppUser
+        {
+            UserName = Input.Email,
+            Email = Input.Email,
+            FullName = Input.FullName,
+            PhoneNumber = Input.PhoneNumber
+        };
+
+        var result = await UserManager.CreateAsync(user, Input.Password);
+        if (result.Succeeded)
+        {
+            await SignInManager.SignInAsync(user, isPersistent: false);
+            Nav.NavigateTo("/", forceLoad: true);
+        }
+        else
+        {
+            Errors = result.Errors.Select(e => e.Description).ToList();
+        }
+    }
+
+    private sealed class InputModel
+    {
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string PhoneNumber { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+}

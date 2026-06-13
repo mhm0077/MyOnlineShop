@@ -1,0 +1,286 @@
+@page "/admin/products"
+@page "/admin/products/create"
+@page "/admin/products/edit/{Id:int}"
+@using Microsoft.AspNetCore.Authorization
+@inject ProductService ProductService
+@inject NavigationManager Nav
+@attribute [Authorize(Roles = "Admin")]
+@layout AdminLayout
+@rendermode InteractiveServer
+
+<PageTitle>مدیریت محصولات</PageTitle>
+
+@if (_showForm)
+{
+    <div class="d-flex align-items-center gap-2 mb-4">
+        <button class="btn btn-outline-olive btn-sm" @onclick="BackToList">
+            <i class="bi bi-arrow-right me-1"></i>بازگشت
+        </button>
+        <h4 class="page-title mb-0">@(_editId == null ? "افزودن محصول" : "ویرایش محصول")</h4>
+    </div>
+
+    @if (!string.IsNullOrEmpty(_formError))
+    {
+        <div class="alert alert-danger py-2">@_formError</div>
+    }
+    @if (_formSuccess)
+    {
+        <div class="alert alert-success py-2"><i class="bi bi-check-circle me-2"></i>عملیات با موفقیت انجام شد.</div>
+    }
+
+    <div class="admin-card">
+        <div class="admin-card-body">
+            <EditForm Model="_form" OnValidSubmit="SaveProduct" FormName="productForm">
+                <DataAnnotationsValidator />
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">نام محصول *</label>
+                        <InputText @bind-Value="_form.Name" class="form-control" />
+                        <ValidationMessage For="() => _form.Name" class="text-danger small" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">قیمت (تومان) *</label>
+                        <InputNumber @bind-Value="_form.Price" class="form-control" />
+                        <ValidationMessage For="() => _form.Price" class="text-danger small" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">موجودی انبار *</label>
+                        <InputNumber @bind-Value="_form.Stock" class="form-control" />
+                        <ValidationMessage For="() => _form.Stock" class="text-danger small" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">دسته‌بندی *</label>
+                        <InputSelect @bind-Value="_form.CategoryId" class="form-select">
+                            <option value="0">انتخاب دسته‌بندی...</option>
+                            @foreach (var cat in _categories)
+                            {
+                                <option value="@cat.Id">@cat.Name</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => _form.CategoryId" class="text-danger small" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">آدرس تصویر</label>
+                        <InputText @bind-Value="_form.ImageUrl" class="form-control" placeholder="https://..." />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">توضیحات</label>
+                        <InputTextArea @bind-Value="_form.Description" class="form-control" rows="3" />
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <InputCheckbox @bind-Value="_form.IsActive" class="form-check-input" id="isActive" />
+                            <label class="form-check-label" for="isActive">فعال (نمایش در فروشگاه)</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-olive" disabled="@_saving">
+                        @if (_saving) { <span class="spinner-border spinner-border-sm me-2"></span> }
+                        <i class="bi bi-check-lg me-1"></i>ذخیره
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" @onclick="BackToList">انصراف</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="page-title mb-0"><i class="bi bi-box me-2"></i>محصولات</h4>
+        <a href="/admin/products/create" class="btn btn-olive btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>محصول جدید
+        </a>
+    </div>
+
+    @if (_deleteSuccess)
+    {
+        <div class="alert alert-success py-2"><i class="bi bi-check-circle me-2"></i>محصول حذف شد.</div>
+    }
+
+    <div class="admin-card">
+        <div class="admin-card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>نام محصول</th>
+                            <th>دسته‌بندی</th>
+                            <th>قیمت</th>
+                            <th>موجودی</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (_products == null)
+                        {
+                            <tr><td colspan="7" class="text-center py-4"><div class="spinner-border text-olive"></div></td></tr>
+                        }
+                        else if (!_products.Any())
+                        {
+                            <tr><td colspan="7" class="text-center py-4 text-muted">محصولی ثبت نشده</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var p in _products)
+                            {
+                                <tr>
+                                    <td>@p.Id</td>
+                                    <td class="fw-semibold">@p.Name</td>
+                                    <td><span class="badge bg-olive-soft text-olive">@p.Category.Name</span></td>
+                                    <td>@p.Price.ToString("N0")</td>
+                                    <td>@p.Stock</td>
+                                    <td>
+                                        @if (p.IsActive)
+                                        {
+                                            <span class="badge bg-success">فعال</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">غیرفعال</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a href="/admin/products/edit/@p.Id" class="btn btn-outline-olive btn-xs me-1">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <button class="btn btn-outline-danger btn-xs" @onclick="() => ConfirmDelete(p.Id, p.Name)">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+@if (_confirmDeleteId != null)
+{
+    <div class="modal-overlay">
+        <div class="confirm-modal">
+            <h6>حذف محصول</h6>
+            <p>آیا از حذف <strong>@_confirmDeleteName</strong> مطمئنید؟</p>
+            <div class="d-flex gap-2 justify-content-end">
+                <button class="btn btn-outline-secondary btn-sm" @onclick="() => _confirmDeleteId = null">انصراف</button>
+                <button class="btn btn-danger btn-sm" @onclick="DeleteProduct">حذف</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    private List<Product>? _products;
+    private List<Category> _categories = [];
+    private ProductForm _form = new();
+    private int? _editId;
+    private bool _showForm;
+    private bool _saving, _deleteSuccess, _formSuccess;
+    private string? _formError;
+    private int? _confirmDeleteId;
+    private string? _confirmDeleteName;
+    private bool _initialized;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_initialized) return;
+        _initialized = true;
+
+        _categories = await ProductService.GetCategoriesAsync();
+
+        var path = Nav.Uri;
+        if (path.Contains("/create"))
+        {
+            _showForm = true;
+            _editId = null;
+            _form = new ProductForm { IsActive = true };
+        }
+        else if (Id != null)
+        {
+            _showForm = true;
+            _editId = Id;
+            var p = await ProductService.GetByIdAsync(Id.Value);
+            if (p != null)
+                _form = new ProductForm
+                {
+                    Name = p.Name, Description = p.Description, Price = p.Price,
+                    Stock = p.Stock, ImageUrl = p.ImageUrl, CategoryId = p.CategoryId, IsActive = p.IsActive
+                };
+        }
+        else
+        {
+            _products = await ProductService.GetAllAsync();
+        }
+    }
+
+    private async Task SaveProduct()
+    {
+        if (_form.CategoryId == 0) { _formError = "دسته‌بندی را انتخاب کنید."; return; }
+        _saving = true; _formError = null;
+
+        if (_editId == null)
+        {
+            await ProductService.AddAsync(new Product
+            {
+                Name = _form.Name, Description = _form.Description, Price = _form.Price,
+                Stock = _form.Stock, ImageUrl = _form.ImageUrl, CategoryId = _form.CategoryId, IsActive = _form.IsActive
+            });
+        }
+        else
+        {
+            var p = await ProductService.GetByIdAsync(_editId.Value);
+            if (p != null)
+            {
+                p.Name = _form.Name; p.Description = _form.Description; p.Price = _form.Price;
+                p.Stock = _form.Stock; p.ImageUrl = _form.ImageUrl; p.CategoryId = _form.CategoryId; p.IsActive = _form.IsActive;
+                await ProductService.UpdateAsync(p);
+            }
+        }
+
+        _saving = false;
+        _formSuccess = true;
+        await Task.Delay(1000);
+        Nav.NavigateTo("/admin/products", forceLoad: true);
+    }
+
+    private void ConfirmDelete(int id, string name) { _confirmDeleteId = id; _confirmDeleteName = name; }
+
+    private async Task DeleteProduct()
+    {
+        if (_confirmDeleteId != null)
+        {
+            await ProductService.DeleteAsync(_confirmDeleteId.Value);
+            _confirmDeleteId = null;
+            _deleteSuccess = true;
+            _products = await ProductService.GetAllAsync();
+        }
+    }
+
+    private void BackToList() => Nav.NavigateTo("/admin/products", forceLoad: true);
+
+    private sealed class ProductForm
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "نام الزامی است")]
+        public string Name { get; set; } = string.Empty;
+        public string? Description { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Range(0, double.MaxValue, ErrorMessage = "قیمت معتبر نیست")]
+        public decimal Price { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Range(0, int.MaxValue, ErrorMessage = "موجودی معتبر نیست")]
+        public int Stock { get; set; }
+        public string? ImageUrl { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue, ErrorMessage = "دسته‌بندی را انتخاب کنید")]
+        public int CategoryId { get; set; }
+        public bool IsActive { get; set; } = true;
+    }
+}

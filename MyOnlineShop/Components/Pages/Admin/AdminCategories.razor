@@ -1,0 +1,216 @@
+@page "/admin/categories"
+@page "/admin/categories/create"
+@page "/admin/categories/edit/{Id:int}"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@inject ProductService ProductService
+@inject AppDbContext Db
+@inject NavigationManager Nav
+@attribute [Authorize(Roles = "Admin")]
+@layout AdminLayout
+@rendermode InteractiveServer
+
+<PageTitle>مدیریت دسته‌بندی‌ها</PageTitle>
+
+@if (_showForm)
+{
+    <div class="d-flex align-items-center gap-2 mb-4">
+        <button class="btn btn-outline-olive btn-sm" @onclick="BackToList">
+            <i class="bi bi-arrow-right me-1"></i>بازگشت
+        </button>
+        <h4 class="page-title mb-0">@(_editId == null ? "افزودن دسته‌بندی" : "ویرایش دسته‌بندی")</h4>
+    </div>
+
+    @if (_formSuccess)
+    {
+        <div class="alert alert-success py-2"><i class="bi bi-check-circle me-2"></i>عملیات با موفقیت انجام شد.</div>
+    }
+
+    <div class="admin-card">
+        <div class="admin-card-body">
+            <EditForm Model="_form" OnValidSubmit="SaveCategory" FormName="categoryForm">
+                <DataAnnotationsValidator />
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">نام دسته‌بندی *</label>
+                        <InputText @bind-Value="_form.Name" class="form-control" />
+                        <ValidationMessage For="() => _form.Name" class="text-danger small" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">آدرس تصویر</label>
+                        <InputText @bind-Value="_form.ImageUrl" class="form-control" placeholder="https://..." />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">توضیحات</label>
+                        <InputTextArea @bind-Value="_form.Description" class="form-control" rows="3" />
+                    </div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-olive" disabled="@_saving">
+                        @if (_saving) { <span class="spinner-border spinner-border-sm me-2"></span> }
+                        <i class="bi bi-check-lg me-1"></i>ذخیره
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" @onclick="BackToList">انصراف</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="page-title mb-0"><i class="bi bi-tags me-2"></i>دسته‌بندی‌ها</h4>
+        <a href="/admin/categories/create" class="btn btn-olive btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>دسته‌بندی جدید
+        </a>
+    </div>
+
+    @if (_deleteSuccess)
+    {
+        <div class="alert alert-success py-2"><i class="bi bi-check-circle me-2"></i>دسته‌بندی حذف شد.</div>
+    }
+
+    <div class="admin-card">
+        <div class="admin-card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>نام</th>
+                            <th>توضیحات</th>
+                            <th>تعداد محصولات</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (_categories == null)
+                        {
+                            <tr><td colspan="5" class="text-center py-4"><div class="spinner-border text-olive"></div></td></tr>
+                        }
+                        else if (!_categories.Any())
+                        {
+                            <tr><td colspan="5" class="text-center py-4 text-muted">دسته‌بندی ثبت نشده</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var cat in _categories)
+                            {
+                                <tr>
+                                    <td>@cat.Id</td>
+                                    <td class="fw-semibold">@cat.Name</td>
+                                    <td class="text-muted small">@cat.Description</td>
+                                    <td><span class="badge bg-olive-soft text-olive">@cat.Products.Count محصول</span></td>
+                                    <td>
+                                        <a href="/admin/categories/edit/@cat.Id" class="btn btn-outline-olive btn-xs me-1">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <button class="btn btn-outline-danger btn-xs"
+                                                @onclick="() => ConfirmDelete(cat.Id, cat.Name)"
+                                                disabled="@(cat.Products.Count > 0)">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+@if (_confirmDeleteId != null)
+{
+    <div class="modal-overlay">
+        <div class="confirm-modal">
+            <h6>حذف دسته‌بندی</h6>
+            <p>آیا از حذف <strong>@_confirmDeleteName</strong> مطمئنید؟</p>
+            <div class="d-flex gap-2 justify-content-end">
+                <button class="btn btn-outline-secondary btn-sm" @onclick="() => _confirmDeleteId = null">انصراف</button>
+                <button class="btn btn-danger btn-sm" @onclick="DeleteCategory">حذف</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    private List<Category>? _categories;
+    private CategoryForm _form = new();
+    private int? _editId;
+    private bool _showForm, _saving, _deleteSuccess, _formSuccess;
+    private int? _confirmDeleteId;
+    private string? _confirmDeleteName;
+    private bool _initialized;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_initialized) return;
+        _initialized = true;
+
+        var path = Nav.Uri;
+        if (path.Contains("/create"))
+        {
+            _showForm = true;
+            _editId = null;
+            _form = new CategoryForm();
+        }
+        else if (Id != null)
+        {
+            _showForm = true;
+            _editId = Id;
+            var cat = await Db.Categories.FindAsync(Id);
+            if (cat != null)
+                _form = new CategoryForm { Name = cat.Name, Description = cat.Description, ImageUrl = cat.ImageUrl };
+        }
+        else
+        {
+            _categories = await Db.Categories.Include(c => c.Products).ToListAsync();
+        }
+    }
+
+    private async Task SaveCategory()
+    {
+        _saving = true;
+        if (_editId == null)
+        {
+            Db.Categories.Add(new Category { Name = _form.Name, Description = _form.Description, ImageUrl = _form.ImageUrl });
+        }
+        else
+        {
+            var cat = await Db.Categories.FindAsync(_editId);
+            if (cat != null) { cat.Name = _form.Name; cat.Description = _form.Description; cat.ImageUrl = _form.ImageUrl; }
+        }
+        await Db.SaveChangesAsync();
+        _saving = false;
+        Nav.NavigateTo("/admin/categories", forceLoad: true);
+    }
+
+    private void ConfirmDelete(int id, string name) { _confirmDeleteId = id; _confirmDeleteName = name; }
+
+    private async Task DeleteCategory()
+    {
+        if (_confirmDeleteId != null)
+        {
+            var cat = await Db.Categories.FindAsync(_confirmDeleteId);
+            if (cat != null) Db.Categories.Remove(cat);
+            await Db.SaveChangesAsync();
+            _confirmDeleteId = null;
+            _deleteSuccess = true;
+            _categories = await Db.Categories.Include(c => c.Products).ToListAsync();
+        }
+    }
+
+    private void BackToList() => Nav.NavigateTo("/admin/categories", forceLoad: true);
+
+    private sealed class CategoryForm
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "نام الزامی است")]
+        public string Name { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public string? ImageUrl { get; set; }
+    }
+}

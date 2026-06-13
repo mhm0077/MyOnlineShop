@@ -1,0 +1,119 @@
+@page "/Account/Login"
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<AppUser> SignInManager
+@inject NavigationManager Nav
+@inject ILogger<Login> Logger
+
+<PageTitle>ورود - فروشگاه من</PageTitle>
+
+<div class="auth2-page">
+    <div class="auth2-left">
+        <div class="auth2-brand">
+            <a href="/" class="auth2-logo">
+                <i class="bi bi-shop"></i>
+                <span>فروشگاه من</span>
+            </a>
+        </div>
+        <div class="auth2-left-content">
+            <h1>خوش برگشتید!</h1>
+            <p>با ورود به حساب، از تخفیف‌ها و پیشنهادهای ویژه بهره‌مند شوید.</p>
+            <div class="auth2-features">
+                <div class="auth2-feature"><i class="bi bi-check-circle-fill"></i>پیگیری سفارشات</div>
+                <div class="auth2-feature"><i class="bi bi-check-circle-fill"></i>ذخیره آدرس‌های ارسال</div>
+                <div class="auth2-feature"><i class="bi bi-check-circle-fill"></i>دسترسی به تخفیف‌های ویژه</div>
+            </div>
+        </div>
+        <div class="auth2-left-deco">
+            <i class="bi bi-bag-heart-fill"></i>
+        </div>
+    </div>
+
+    <div class="auth2-right">
+        <div class="auth2-form-wrap">
+            <div class="auth2-form-header">
+                <h2>ورود به حساب</h2>
+                <p>ایمیل و رمز عبور خود را وارد کنید</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(ErrorMessage))
+            {
+                <div class="auth2-alert auth2-alert-error">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <span>@ErrorMessage</span>
+                </div>
+            }
+
+            <form method="post" @formname="login" @onsubmit="HandleLogin">
+                <AntiforgeryToken />
+
+                <div class="auth2-field">
+                    <label>ایمیل</label>
+                    <div class="auth2-input-wrap">
+                        <i class="bi bi-envelope auth2-input-icon"></i>
+                        <input type="email" name="Input.Email" placeholder="example@email.com"
+                               value="@Input.Email" required />
+                    </div>
+                </div>
+
+                <div class="auth2-field">
+                    <div class="auth2-field-header">
+                        <label>رمز عبور</label>
+                    </div>
+                    <div class="auth2-input-wrap">
+                        <i class="bi bi-lock auth2-input-icon"></i>
+                        <input type="password" name="Input.Password" placeholder="رمز عبور خود را وارد کنید" required />
+                    </div>
+                </div>
+
+                <div class="auth2-remember">
+                    <label class="auth2-checkbox">
+                        <input type="checkbox" name="Input.RememberMe" value="true" />
+                        <span class="checkmark"></span>
+                        مرا به خاطر بسپار
+                    </label>
+                </div>
+
+                <button type="submit" class="auth2-submit">
+                    <span>ورود</span>
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+            </form>
+
+            <div class="auth2-divider"><span>یا</span></div>
+
+            <p class="auth2-switch">
+                حساب ندارید؟
+                <a href="/Account/Register">ثبت‌نام رایگان</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+    [SupplyParameterFromForm] private InputModel Input { get; set; } = new();
+    private string? ErrorMessage { get; set; }
+
+    private async Task HandleLogin()
+    {
+        var result = await SignInManager.PasswordSignInAsync(
+            Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+
+        if (result.Succeeded)
+        {
+            Logger.LogInformation("User logged in.");
+            Nav.NavigateTo(ReturnUrl ?? "/", forceLoad: true);
+        }
+        else
+        {
+            ErrorMessage = "ایمیل یا رمز عبور اشتباه است.";
+        }
+    }
+
+    private sealed class InputModel
+    {
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public bool RememberMe { get; set; }
+    }
+}

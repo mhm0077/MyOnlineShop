@@ -1,0 +1,152 @@
+@page "/cart"
+@using Microsoft.AspNetCore.Authorization
+@inject CartService CartService
+@inject AuthenticationStateProvider AuthState
+@inject NavigationManager Nav
+@attribute [Authorize]
+@rendermode InteractiveServer
+
+<PageTitle>سبد خرید - فروشگاه من</PageTitle>
+
+<div class="container py-5">
+    <div class="d-flex align-items-center gap-3 mb-5">
+        <h1 class="page-title mb-0">سبد خرید</h1>
+        @if (_items.Any())
+        {
+            <span class="cart-count-badge">@_items.Sum(i => i.Quantity) کالا</span>
+        }
+    </div>
+
+    @if (_loading)
+    {
+        <div class="text-center py-5"><div class="spinner-border text-olive" style="width:3rem;height:3rem"></div></div>
+    }
+    else if (!_items.Any())
+    {
+        <div class="empty-cart">
+            <div class="empty-cart-icon"><i class="bi bi-cart-x"></i></div>
+            <h4>سبد خرید شما خالی است</h4>
+            <p>محصولات مورد علاقه خود را پیدا کنید و به سبد اضافه کنید</p>
+            <a href="/products" class="btn btn-olive btn-lg mt-2">
+                <i class="bi bi-grid me-2"></i>مشاهده محصولات
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="cart2-list">
+                    @foreach (var item in _items)
+                    {
+                        <div class="cart2-item @(_qtyErrors.ContainsKey(item.Id) ? "cart2-item-error" : "")">
+                            <a href="/products/@item.ProductId" class="cart2-img">
+                                @if (!string.IsNullOrEmpty(item.Product.ImageUrl))
+                                {
+                                    <img src="@item.Product.ImageUrl" alt="@item.Product.Name" />
+                                }
+                                else
+                                {
+                                    <i class="bi bi-image"></i>
+                                }
+                            </a>
+                            <div class="cart2-info">
+                                <a href="/products/@item.ProductId" class="cart2-name">@item.Product.Name</a>
+                                <span class="cart2-cat">@item.Product.Category.Name</span>
+                                <span class="cart2-unit-price">@item.Product.Price.ToString("N0") تومان / عدد</span>
+                                @if (_qtyErrors.ContainsKey(item.Id))
+                                {
+                                    <span class="cart2-err"><i class="bi bi-exclamation-triangle me-1"></i>@_qtyErrors[item.Id]</span>
+                                }
+                            </div>
+                            <div class="cart2-controls">
+                                <div class="cart2-qty">
+                                    <button @onclick="() => UpdateQty(item.Id, item.Quantity - 1)">
+                                        <i class="bi bi-@(item.Quantity == 1 ? "trash" : "dash")"></i>
+                                    </button>
+                                    <span>@item.Quantity</span>
+                                    <button @onclick="() => UpdateQty(item.Id, item.Quantity + 1)"
+                                            disabled="@(item.Quantity >= item.Product.Stock)">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                </div>
+                                <div class="cart2-subtotal">
+                                    @((item.Product.Price * item.Quantity).ToString("N0"))
+                                    <small>تومان</small>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="cart2-continue">
+                    <a href="/products" class="btn btn-outline-olive btn-sm">
+                        <i class="bi bi-arrow-right me-1"></i>ادامه خرید
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="cart2-summary">
+                    <h6 class="cart2-summary-title">خلاصه سبد خرید</h6>
+
+                    <div class="cart2-summary-rows">
+                        @foreach (var item in _items)
+                        {
+                            <div class="cart2-summary-row">
+                                <span class="text-truncate" style="max-width:160px">@item.Product.Name</span>
+                                <span>@item.Quantity × @item.Product.Price.ToString("N0")</span>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="cart2-summary-divider"></div>
+
+                    <div class="cart2-summary-row">
+                        <span class="text-muted">هزینه ارسال</span>
+                        <span class="text-olive fw-semibold">رایگان</span>
+                    </div>
+
+                    <div class="cart2-summary-total">
+                        <span>مبلغ قابل پرداخت</span>
+                        <span>@Total.ToString("N0") تومان</span>
+                    </div>
+
+                    <a href="/checkout" class="btn btn-olive w-100 mt-4">
+                        <i class="bi bi-credit-card me-2"></i>تکمیل و پرداخت
+                    </a>
+
+                    <div class="cart2-trust">
+                        <div><i class="bi bi-shield-check"></i><span>پرداخت امن</span></div>
+                        <div><i class="bi bi-truck"></i><span>ارسال سریع</span></div>
+                        <div><i class="bi bi-arrow-return-left"></i><span>ضمانت بازگشت</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<MyOnlineShop.Models.CartItem> _items = [];
+    private bool _loading = true;
+    private string? _userId;
+    private Dictionary<int, string> _qtyErrors = new();
+    private decimal Total => _items.Sum(i => i.Product.Price * i.Quantity);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var auth = await AuthState.GetAuthenticationStateAsync();
+        _userId = auth.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (_userId != null) _items = await CartService.GetCartAsync(_userId);
+        _loading = false;
+    }
+
+    private async Task UpdateQty(int id, int qty)
+    {
+        var (success, error) = await CartService.UpdateQuantityAsync(id, qty);
+        if (!success && error != null) _qtyErrors[id] = error;
+        else _qtyErrors.Remove(id);
+        if (_userId != null) _items = await CartService.GetCartAsync(_userId);
+    }
+}

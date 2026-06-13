@@ -1,0 +1,178 @@
+@page "/products/{Id:int}"
+@inject ProductService ProductService
+@inject CartService CartService
+@inject AuthenticationStateProvider AuthState
+@inject NavigationManager Nav
+@rendermode InteractiveAuto
+
+<PageTitle>@(_product?.Name ?? "محصول") - فروشگاه من</PageTitle>
+
+<div class="container py-5">
+    @if (_product == null)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-olive" role="status"></div>
+        </div>
+    }
+    else
+    {
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">خانه</a></li>
+                <li class="breadcrumb-item"><a href="/products">محصولات</a></li>
+                <li class="breadcrumb-item active">@_product.Name</li>
+            </ol>
+        </nav>
+
+        <div class="row g-5">
+            <div class="col-md-5">
+                <div class="product-detail-img-wrap">
+                    @if (!string.IsNullOrEmpty(_product.ImageUrl))
+                    {
+                        <img src="@_product.ImageUrl" alt="@_product.Name" class="img-fluid rounded" />
+                    }
+                    else
+                    {
+                        <div class="product-img-placeholder large">
+                            <i class="bi bi-image"></i>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="col-md-7">
+                <span class="badge bg-olive mb-2">@_product.Category.Name</span>
+                <h1 class="product-detail-name">@_product.Name</h1>
+                @if (!string.IsNullOrEmpty(_product.Description))
+                {
+                    <p class="text-muted mt-3">@_product.Description</p>
+                }
+                <div class="product-detail-price mt-4">
+                    <span class="price-label">قیمت:</span>
+                    <span class="price-value">@_product.Price.ToString("N0") تومان</span>
+                </div>
+                <div class="stock-info mt-2">
+                    @if (_product.Stock > 0)
+                    {
+                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>موجود در انبار</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">ناموجود</span>
+                    }
+                </div>
+
+                @if (_product.Stock > 0)
+                {
+                    <div class="d-flex align-items-center gap-3 mt-4">
+                        <div class="quantity-control">
+                            <button class="btn btn-outline-olive" @onclick="() => _qty = Math.Max(1, _qty - 1)">−</button>
+                            <span class="qty-display">@_qty</span>
+                            <button class="btn btn-outline-olive" @onclick="() => _qty = Math.Min(_product.Stock, _qty + 1)">+</button>
+                        </div>
+                        <button class="btn btn-olive btn-lg" @onclick="AddToCart" disabled="@_adding">
+                            @if (_adding)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-cart-plus me-2"></i>
+                            }
+                            افزودن به سبد
+                        </button>
+                    </div>
+                    @if (_added)
+                    {
+                        <div class="alert alert-success mt-3 py-2">
+                            <i class="bi bi-check-circle me-2"></i>به سبد خرید اضافه شد!
+                        </div>
+                    }
+                    @if (_cartError != null)
+                    {
+                        <div class="alert alert-warning mt-3 py-2">
+                            <i class="bi bi-exclamation-triangle me-2"></i>@_cartError
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@if (_showLoginModal)
+{
+    <div class="modal-overlay" @onclick="CloseModal">
+        <div class="auth-modal" @onclick:stopPropagation>
+            <div class="auth-modal-header">
+                <div class="auth-modal-icon">
+                    <i class="bi bi-person-lock"></i>
+                </div>
+                <button class="auth-modal-close" @onclick="CloseModal">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <h5 class="auth-modal-title">برای خرید ابتدا وارد شوید</h5>
+            <p class="auth-modal-desc">
+                برای افزودن محصول به سبد خرید، ابتدا باید وارد حساب کاربری خود شوید یا ثبت‌نام کنید.
+            </p>
+            <div class="auth-modal-actions">
+                <a href="/Account/Login?returnUrl=/products/@Id" class="btn btn-olive w-100">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>ورود به حساب
+                </a>
+                <a href="/Account/Register" class="btn btn-outline-olive w-100 mt-2">
+                    <i class="bi bi-person-plus me-2"></i>ثبت‌نام رایگان
+                </a>
+            </div>
+            <p class="auth-modal-hint">
+                <i class="bi bi-shield-check me-1 text-olive"></i>
+                اطلاعات شما کاملاً محفوظ است
+            </p>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private MyOnlineShop.Models.Product? _product;
+    private int _qty = 1;
+    private bool _adding = false;
+    private bool _added = false;
+    private bool _showLoginModal = false;
+    private string? _cartError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _product = await ProductService.GetByIdAsync(Id);
+    }
+
+    private async Task AddToCart()
+    {
+        var auth = await AuthState.GetAuthenticationStateAsync();
+        var userId = auth.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+        if (userId == null)
+        {
+            _showLoginModal = true;
+            return;
+        }
+
+        _adding = true;
+        _cartError = null;
+        var (success, error) = await CartService.AddToCartAsync(userId, Id, _qty);
+        _adding = false;
+
+        if (success)
+        {
+            _added = true;
+            await Task.Delay(2000);
+            _added = false;
+        }
+        else
+        {
+            _cartError = error;
+        }
+    }
+
+    private void CloseModal() => _showLoginModal = false;
+}

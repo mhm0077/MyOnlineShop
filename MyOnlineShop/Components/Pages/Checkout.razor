@@ -1,0 +1,254 @@
+@page "/checkout"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@inject CartService CartService
+@inject ZarinPalService ZarinPal
+@inject AppDbContext Db
+@inject AuthenticationStateProvider AuthState
+@inject UserManager<AppUser> UserManager
+@inject NavigationManager Nav
+@attribute [Authorize]
+@rendermode InteractiveServer
+
+<PageTitle>تکمیل سفارش - فروشگاه من</PageTitle>
+
+<div class="checkout2-page">
+    <div class="container py-5">
+
+        @if (_loading)
+        {
+            <div class="text-center py-5"><div class="spinner-border text-olive" style="width:3rem;height:3rem"></div></div>
+        }
+        else if (!_items.Any())
+        {
+            <div class="empty-cart">
+                <div class="empty-cart-icon"><i class="bi bi-cart-x"></i></div>
+                <h4>سبد خرید خالی است</h4>
+                <a href="/products" class="btn btn-olive mt-3">مشاهده محصولات</a>
+            </div>
+        }
+        else
+        {
+            <!-- Steps -->
+            <div class="checkout2-steps mb-5">
+                <div class="checkout2-step done">
+                    <div class="step-circle"><i class="bi bi-cart-check"></i></div>
+                    <span>سبد خرید</span>
+                </div>
+                <div class="checkout2-step-line"></div>
+                <div class="checkout2-step active">
+                    <div class="step-circle"><i class="bi bi-person"></i></div>
+                    <span>اطلاعات ارسال</span>
+                </div>
+                <div class="checkout2-step-line"></div>
+                <div class="checkout2-step">
+                    <div class="step-circle"><i class="bi bi-credit-card"></i></div>
+                    <span>پرداخت</span>
+                </div>
+            </div>
+
+            <div class="row g-4 align-items-start">
+                <!-- Form -->
+                <div class="col-lg-7">
+                    <div class="checkout2-card">
+                        <div class="checkout2-card-title">
+                            <i class="bi bi-person-lines-fill"></i>
+                            اطلاعات گیرنده
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="checkout2-label">نام و نام خانوادگی *</label>
+                                <div class="checkout2-input-wrap">
+                                    <i class="bi bi-person"></i>
+                                    <input class="checkout2-input" @bind="_fullName" placeholder="علی محمدی" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="checkout2-label">شماره موبایل *</label>
+                                <div class="checkout2-input-wrap">
+                                    <i class="bi bi-phone"></i>
+                                    <input class="checkout2-input" @bind="_phone" placeholder="09123456789" />
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="checkout2-label">آدرس کامل *</label>
+                                <div class="checkout2-input-wrap">
+                                    <i class="bi bi-geo-alt"></i>
+                                    <textarea class="checkout2-input" rows="3" @bind="_address"
+                                              placeholder="استان، شهر، خیابان، پلاک، واحد..."></textarea>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="checkout2-label">توضیحات سفارش <small class="text-muted">(اختیاری)</small></label>
+                                <div class="checkout2-input-wrap">
+                                    <i class="bi bi-chat-text"></i>
+                                    <input class="checkout2-input" @bind="_notes"
+                                           placeholder="مثلاً: در زنگ نزنید، تحویل به نگهبانی..." />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checkout2-card mt-4">
+                        <div class="checkout2-card-title">
+                            <i class="bi bi-cart3"></i>
+                            اقلام سفارش (@_items.Count محصول)
+                        </div>
+                        <div class="checkout2-items">
+                            @foreach (var item in _items)
+                            {
+                                <div class="checkout2-item">
+                                    <div class="checkout2-item-img">
+                                        @if (!string.IsNullOrEmpty(item.Product.ImageUrl))
+                                        {
+                                            <img src="@item.Product.ImageUrl" alt="@item.Product.Name" />
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-image"></i>
+                                        }
+                                    </div>
+                                    <div class="checkout2-item-info">
+                                        <span class="checkout2-item-name">@item.Product.Name</span>
+                                        <span class="checkout2-item-qty">@item.Quantity عدد × @item.Product.Price.ToString("N0") تومان</span>
+                                    </div>
+                                    <span class="checkout2-item-total">@((item.Product.Price * item.Quantity).ToString("N0"))</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary -->
+                <div class="col-lg-5">
+                    <div class="checkout2-summary">
+                        <div class="checkout2-summary-title">خلاصه پرداخت</div>
+
+                        <div class="checkout2-summary-row">
+                            <span>جمع کالاها (@_items.Sum(i => i.Quantity) عدد)</span>
+                            <span>@Total.ToString("N0") تومان</span>
+                        </div>
+                        <div class="checkout2-summary-row">
+                            <span>هزینه ارسال</span>
+                            <span class="text-olive fw-bold">رایگان</span>
+                        </div>
+
+                        <div class="checkout2-summary-divider"></div>
+
+                        <div class="checkout2-summary-total">
+                            <span>مبلغ قابل پرداخت</span>
+                            <div class="checkout2-total-amount">@Total.ToString("N0") <small>تومان</small></div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(_error))
+                        {
+                            <div class="checkout2-error">
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+                                <span>@_error</span>
+                            </div>
+                        }
+
+                        <button class="checkout2-pay-btn" @onclick="Pay" disabled="@_paying">
+                            @if (_paying)
+                            {
+                                <span class="spinner-border spinner-border-sm"></span>
+                                <span>در حال اتصال به درگاه...</span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-shield-lock-fill"></i>
+                                <span>پرداخت امن @Total.ToString("N0") تومان</span>
+                            }
+                        </button>
+
+                        <div class="checkout2-zarinpal">
+                            <img src="https://cdn.zarinpal.com/badges/trustLogo/1.svg"
+                                 alt="زرین پال" height="36" onerror="this.style.display='none'" />
+                            <div>
+                                <div class="fw-semibold" style="font-size:.82rem">پرداخت از طریق زرین‌پال</div>
+                                <div style="font-size:.75rem;color:var(--text-muted)">SSL رمزنگاری شده</div>
+                            </div>
+                        </div>
+
+                        <div class="checkout2-guarantees">
+                            <div><i class="bi bi-shield-check"></i>ضمانت بازگشت ۷ روزه</div>
+                            <div><i class="bi bi-truck"></i>ارسال سریع</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<MyOnlineShop.Models.CartItem> _items = [];
+    private bool _loading = true, _paying;
+    private string? _userId, _error;
+    private string _fullName = string.Empty;
+    private string _phone = string.Empty;
+    private string _address = string.Empty;
+    private string _notes = string.Empty;
+
+    private decimal Total => _items.Sum(i => i.Product.Price * i.Quantity);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var auth = await AuthState.GetAuthenticationStateAsync();
+        _userId = auth.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+        if (_userId != null)
+        {
+            _items = await CartService.GetCartAsync(_userId);
+            var user = await UserManager.FindByIdAsync(_userId);
+            if (user != null)
+            {
+                _fullName = user.FullName ?? string.Empty;
+                _phone = user.PhoneNumber ?? string.Empty;
+            }
+        }
+        _loading = false;
+    }
+
+    private async Task Pay()
+    {
+        if (string.IsNullOrWhiteSpace(_fullName) || string.IsNullOrWhiteSpace(_phone) || string.IsNullOrWhiteSpace(_address))
+        {
+            _error = "لطفاً نام، موبایل و آدرس را وارد کنید.";
+            return;
+        }
+
+        _paying = true;
+        _error = null;
+
+        var stockErrors = await CartService.ValidateStockAsync(_userId!);
+        if (stockErrors.Any())
+        {
+            _error = string.Join(" | ", stockErrors);
+            _paying = false;
+            return;
+        }
+
+        var callbackUrl = $"{Nav.BaseUri}payment/callback";
+        var amountToman = (int)Total;
+        var result = await ZarinPal.RequestPaymentAsync(amountToman, $"خرید از فروشگاه من - {_fullName}", callbackUrl, mobile: _phone);
+
+        if (!result.Success || result.Authority == null)
+        {
+            _error = result.Error ?? "خطا در اتصال به درگاه پرداخت";
+            _paying = false;
+            return;
+        }
+
+        Db.PendingOrders.Add(new MyOnlineShop.Models.PendingOrder
+        {
+            UserId = _userId!,
+            Authority = result.Authority,
+            ShippingAddress = $"{_fullName} | {_phone} | {_address}",
+            Notes = _notes,
+            AmountToman = amountToman
+        });
+        await Db.SaveChangesAsync();
+        Nav.NavigateTo(result.PaymentUrl!, forceLoad: true);
+    }
+}
