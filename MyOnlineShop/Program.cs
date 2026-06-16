@@ -18,7 +18,7 @@ try
         CreateNoWindow = true
     });
     proc?.WaitForExit(8000);
-    await Task.Delay(2000);
+    await Task.Delay(4000);
 }
 catch { }
 
@@ -39,10 +39,10 @@ builder.Services.AddAuthentication(options =>
 var connStr = builder.Configuration.GetConnectionString("DefaultConnection");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(connStr));
+    options.UseSqlServer(connStr, sql => sql.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(5), errorNumbersToAdd: null)));
 
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
-    options.UseSqlServer(connStr),
+    options.UseSqlServer(connStr, sql => sql.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(5), errorNumbersToAdd: null)),
     ServiceLifetime.Scoped);
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
