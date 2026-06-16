@@ -449,7 +449,7 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 1,
                             CategoryId = 2,
-                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(5830),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "هدفون حرفه‌ای با کیفیت صدای عالی و باتری ۳۰ ساعته",
                             ImageUrl = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80",
                             IsActive = true,
@@ -461,7 +461,7 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 2,
                             CategoryId = 2,
-                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(6868),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "ساعت هوشمند ضدآب با صفحه AMOLED و ردیاب سلامتی",
                             ImageUrl = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80",
                             IsActive = true,
@@ -473,7 +473,7 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 3,
                             CategoryId = 1,
-                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(6872),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "تی‌شرت ۱۰۰٪ پنبه با طراحی مدرن، مناسب برای روزهای گرم",
                             ImageUrl = "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&q=80",
                             IsActive = true,
@@ -485,7 +485,7 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 4,
                             CategoryId = 1,
-                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(6874),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "کیف زنانه از چرم طبیعی با طراحی ایرانی و دوخت دست",
                             ImageUrl = "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400&q=80",
                             IsActive = true,
@@ -497,7 +497,7 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 5,
                             CategoryId = 3,
-                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(6876),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "ماگ دوجداره با طرح‌های اکسکلوسیو، ظرفیت ۴۰۰ میلی‌لیتر",
                             ImageUrl = "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=400&q=80",
                             IsActive = true,
@@ -509,7 +509,7 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 6,
                             CategoryId = 2,
-                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(6878),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "اسپیکر قابل حمل با صدای ۳۶۰ درجه و باتری ۱۲ ساعته",
                             ImageUrl = "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&q=80",
                             IsActive = true,
@@ -521,7 +521,7 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 7,
                             CategoryId = 3,
-                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(6890),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "ملحفه ۲۰۰ رشته نخ بلند مصری، نرم و بادوام",
                             ImageUrl = "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400&q=80",
                             IsActive = true,
@@ -533,7 +533,7 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 8,
                             CategoryId = 1,
-                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(6892),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Description = "عینک آفتابی با فریم فلزی سبک و لنز پلاریزه UV400",
                             ImageUrl = "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&q=80",
                             IsActive = true,
