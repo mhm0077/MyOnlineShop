@@ -6,22 +6,6 @@ using MyOnlineShop.Data;
 using MyOnlineShop.Models;
 using MyOnlineShop.Services;
 
-// اطمینان از اجرای LocalDB قبل از اتصال
-try
-{
-    using var proc = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-    {
-        FileName = "sqllocaldb",
-        Arguments = "start ProjectModels",
-        RedirectStandardOutput = true,
-        UseShellExecute = false,
-        CreateNoWindow = true
-    });
-    proc?.WaitForExit(8000);
-    await Task.Delay(4000);
-}
-catch { }
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()
