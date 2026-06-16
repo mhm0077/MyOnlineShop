@@ -68,6 +68,7 @@ builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<CartStateService>();
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<SiteContentService>();
 
 var app = builder.Build();
 

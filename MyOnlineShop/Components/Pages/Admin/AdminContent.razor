@@ -1,0 +1,288 @@
+@page "/admin/content"
+@using Microsoft.AspNetCore.Authorization
+@inject SiteContentService ContentService
+@attribute [Authorize(Roles = "Admin")]
+@layout AdminLayout
+@rendermode InteractiveServer
+
+<PageTitle>محتوای صفحه اصلی - پنل مدیریت</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="page-title mb-0"><i class="bi bi-layout-text-window-reverse me-2"></i>محتوای صفحه اصلی</h4>
+</div>
+
+@if (_settings == null)
+{
+    <div class="text-center py-5"><div class="spinner-border text-olive"></div></div>
+}
+else
+{
+    @if (_savedMessage)
+    {
+        <div class="alert alert-success py-2"><i class="bi bi-check-circle me-2"></i>تغییرات با موفقیت ذخیره شد.</div>
+    }
+
+    <EditForm Model="_settings" OnValidSubmit="SaveSettings" FormName="contentForm">
+
+        <!-- Hero -->
+        <div class="admin-card mb-4">
+            <div class="admin-card-header"><h6><i class="bi bi-stars me-2"></i>بخش هیرو (بالای صفحه)</h6></div>
+            <div class="admin-card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">متن نشان (badge)</label>
+                        <InputText @bind-Value="_settings.HeroBadge" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">متن دکمه اصلی</label>
+                        <InputText @bind-Value="_settings.HeroPrimaryBtnText" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">متن دکمه دوم</label>
+                        <InputText @bind-Value="_settings.HeroGhostBtnText" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">عنوان اصلی</label>
+                        <InputText @bind-Value="_settings.HeroTitle" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">عنوان رنگی (accent)</label>
+                        <InputText @bind-Value="_settings.HeroAccent" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">توضیح</label>
+                        <InputTextArea @bind-Value="_settings.HeroDesc" class="form-control" rows="2" />
+                    </div>
+                </div>
+
+                <hr class="my-3" />
+                <label class="form-label fw-semibold">آمار سه‌گانه</label>
+                <div class="row g-3">
+                    <div class="col-md-2"><InputText @bind-Value="_settings.Stat1Num" class="form-control" placeholder="عدد ۱" /></div>
+                    <div class="col-md-2"><InputText @bind-Value="_settings.Stat1Label" class="form-control" placeholder="برچسب ۱" /></div>
+                    <div class="col-md-2"><InputText @bind-Value="_settings.Stat2Num" class="form-control" placeholder="عدد ۲" /></div>
+                    <div class="col-md-2"><InputText @bind-Value="_settings.Stat2Label" class="form-control" placeholder="برچسب ۲" /></div>
+                    <div class="col-md-2"><InputText @bind-Value="_settings.Stat3Num" class="form-control" placeholder="عدد ۳" /></div>
+                    <div class="col-md-2"><InputText @bind-Value="_settings.Stat3Label" class="form-control" placeholder="برچسب ۳" /></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Strip -->
+        <div class="admin-card mb-4">
+            <div class="admin-card-header"><h6><i class="bi bi-grid me-2"></i>نوار ویژگی‌ها (۴ آیتم)</h6></div>
+            <div class="admin-card-body">
+                <div class="row g-3 mb-2">
+                    <div class="col-md-3"><InputText @bind-Value="_settings.Feature1Icon" class="form-control" placeholder="آیکون (bi-truck)" /></div>
+                    <div class="col-md-4"><InputText @bind-Value="_settings.Feature1Title" class="form-control" placeholder="عنوان" /></div>
+                    <div class="col-md-5"><InputText @bind-Value="_settings.Feature1Sub" class="form-control" placeholder="زیرعنوان" /></div>
+                </div>
+                <div class="row g-3 mb-2">
+                    <div class="col-md-3"><InputText @bind-Value="_settings.Feature2Icon" class="form-control" placeholder="آیکون" /></div>
+                    <div class="col-md-4"><InputText @bind-Value="_settings.Feature2Title" class="form-control" placeholder="عنوان" /></div>
+                    <div class="col-md-5"><InputText @bind-Value="_settings.Feature2Sub" class="form-control" placeholder="زیرعنوان" /></div>
+                </div>
+                <div class="row g-3 mb-2">
+                    <div class="col-md-3"><InputText @bind-Value="_settings.Feature3Icon" class="form-control" placeholder="آیکون" /></div>
+                    <div class="col-md-4"><InputText @bind-Value="_settings.Feature3Title" class="form-control" placeholder="عنوان" /></div>
+                    <div class="col-md-5"><InputText @bind-Value="_settings.Feature3Sub" class="form-control" placeholder="زیرعنوان" /></div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-3"><InputText @bind-Value="_settings.Feature4Icon" class="form-control" placeholder="آیکون" /></div>
+                    <div class="col-md-4"><InputText @bind-Value="_settings.Feature4Title" class="form-control" placeholder="عنوان" /></div>
+                    <div class="col-md-5"><InputText @bind-Value="_settings.Feature4Sub" class="form-control" placeholder="زیرعنوان" /></div>
+                </div>
+                <div class="form-text mt-1">نام کامل کلاس آیکون از <a href="https://icons.getbootstrap.com" target="_blank">Bootstrap Icons</a> وارد کنید مثل: bi-truck یا bi-shield-check</div>
+            </div>
+        </div>
+
+        <!-- Why Us -->
+        <div class="admin-card mb-4">
+            <div class="admin-card-header"><h6><i class="bi bi-award me-2"></i>چرا ما؟ (۳ کارت)</h6></div>
+            <div class="admin-card-body">
+                <div class="row g-3 mb-2">
+                    <div class="col-md-2"><InputText @bind-Value="_settings.Why1Icon" class="form-control" placeholder="آیکون" /></div>
+                    <div class="col-md-3"><InputText @bind-Value="_settings.Why1Title" class="form-control" placeholder="عنوان" /></div>
+                    <div class="col-md-7"><InputText @bind-Value="_settings.Why1Desc" class="form-control" placeholder="توضیح" /></div>
+                </div>
+                <div class="row g-3 mb-2">
+                    <div class="col-md-2"><InputText @bind-Value="_settings.Why2Icon" class="form-control" placeholder="آیکون" /></div>
+                    <div class="col-md-3"><InputText @bind-Value="_settings.Why2Title" class="form-control" placeholder="عنوان" /></div>
+                    <div class="col-md-7"><InputText @bind-Value="_settings.Why2Desc" class="form-control" placeholder="توضیح" /></div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-2"><InputText @bind-Value="_settings.Why3Icon" class="form-control" placeholder="آیکون" /></div>
+                    <div class="col-md-3"><InputText @bind-Value="_settings.Why3Title" class="form-control" placeholder="عنوان" /></div>
+                    <div class="col-md-7"><InputText @bind-Value="_settings.Why3Desc" class="form-control" placeholder="توضیح" /></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="admin-card mb-4">
+            <div class="admin-card-header"><h6><i class="bi bi-megaphone me-2"></i>بنر تخفیف پایین صفحه</h6></div>
+            <div class="admin-card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">عنوان</label>
+                        <InputText @bind-Value="_settings.CtaTitle" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">توضیح</label>
+                        <InputText @bind-Value="_settings.CtaDesc" class="form-control" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-olive">
+            <i class="bi bi-check-lg me-1"></i>ذخیره تغییرات
+        </button>
+    </EditForm>
+}
+
+<!-- Testimonials management -->
+<div class="d-flex justify-content-between align-items-center mt-5 mb-3">
+    <h5 class="page-title mb-0"><i class="bi bi-chat-quote me-2"></i>نظرات مشتریان</h5>
+    <button class="btn btn-olive btn-sm" @onclick="AddNewTestimonial">
+        <i class="bi bi-plus-lg me-1"></i>افزودن نظر
+    </button>
+</div>
+
+@if (_editTestimonial != null)
+{
+    <div class="modal-overlay" @onclick="() => _editTestimonial = null">
+        <div class="customer-detail-modal" style="max-width:560px" @onclick:stopPropagation>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="mb-0 fw-bold">@(_editTestimonial.Id == 0 ? "افزودن نظر" : "ویرایش نظر")</h5>
+                <button class="btn-icon" @onclick="() => _editTestimonial = null"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <EditForm Model="_editTestimonial" OnValidSubmit="SaveTestimonial" FormName="testimonialForm">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">نام</label>
+                        <InputText @bind-Value="_editTestimonial.Name" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">عنوان/نقش</label>
+                        <InputText @bind-Value="_editTestimonial.Role" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">متن نظر</label>
+                        <InputTextArea @bind-Value="_editTestimonial.Text" class="form-control" rows="3" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">تعداد ستاره (۱-۵)</label>
+                        <InputNumber @bind-Value="_editTestimonial.Stars" class="form-control" min="1" max="5" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">ترتیب نمایش</label>
+                        <InputNumber @bind-Value="_editTestimonial.SortOrder" class="form-control" />
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <div class="form-check">
+                            <InputCheckbox @bind-Value="_editTestimonial.Featured" class="form-check-input" id="featuredCheck" />
+                            <label class="form-check-label" for="featuredCheck">کارت ویژه (پررنگ)</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-olive">ذخیره</button>
+                    <button type="button" class="btn btn-outline-olive" @onclick="() => _editTestimonial = null">انصراف</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div class="admin-card">
+    <div class="admin-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover admin-table mb-0">
+                <thead>
+                    <tr>
+                        <th>نام</th>
+                        <th>نقش</th>
+                        <th>متن</th>
+                        <th>ستاره</th>
+                        <th>ویژه</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (_testimonials == null)
+                    {
+                        <tr><td colspan="6" class="text-center py-4"><div class="spinner-border text-olive"></div></td></tr>
+                    }
+                    else if (!_testimonials.Any())
+                    {
+                        <tr><td colspan="6" class="text-center py-4 text-muted">هنوز نظری اضافه نشده</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var t in _testimonials)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@t.Name</td>
+                                <td class="small text-muted">@t.Role</td>
+                                <td class="small" style="max-width:280px">@(t.Text.Length > 60 ? t.Text[..60] + "…" : t.Text)</td>
+                                <td>@t.Stars ★</td>
+                                <td>
+                                    @if (t.Featured)
+                                    {
+                                        <span class="badge bg-olive">ویژه</span>
+                                    }
+                                </td>
+                                <td>
+                                    <button class="btn btn-outline-olive btn-xs me-1" @onclick="() => _editTestimonial = t">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-xs" @onclick="() => DeleteTestimonial(t.Id)">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private MyOnlineShop.Models.SiteSettings? _settings;
+    private List<MyOnlineShop.Models.Testimonial>? _testimonials;
+    private MyOnlineShop.Models.Testimonial? _editTestimonial;
+    private bool _savedMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _settings = await ContentService.GetSettingsAsync();
+        _testimonials = await ContentService.GetTestimonialsAsync();
+    }
+
+    private async Task SaveSettings()
+    {
+        await ContentService.SaveSettingsAsync(_settings!);
+        _savedMessage = true;
+    }
+
+    private void AddNewTestimonial()
+    {
+        _editTestimonial = new MyOnlineShop.Models.Testimonial { Stars = 5, SortOrder = (_testimonials?.Count ?? 0) + 1 };
+    }
+
+    private async Task SaveTestimonial()
+    {
+        await ContentService.SaveTestimonialAsync(_editTestimonial!);
+        _testimonials = await ContentService.GetTestimonialsAsync();
+        _editTestimonial = null;
+    }
+
+    private async Task DeleteTestimonial(int id)
+    {
+        await ContentService.DeleteTestimonialAsync(id);
+        _testimonials = await ContentService.GetTestimonialsAsync();
+    }
+}

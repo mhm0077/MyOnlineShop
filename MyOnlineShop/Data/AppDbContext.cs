@@ -14,6 +14,8 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<PendingOrder> PendingOrders => Set<PendingOrder>();
+    public DbSet<SiteSettings> SiteSettings => Set<SiteSettings>();
+    public DbSet<Testimonial> Testimonials => Set<Testimonial>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -46,6 +48,14 @@ public class AppDbContext : IdentityDbContext<AppUser>
             new Product { Id = 6, Name = "اسپیکر بلوتوث مینیمال", Description = "اسپیکر قابل حمل با صدای ۳۶۰ درجه و باتری ۱۲ ساعته", Price = 1_150_000, Stock = 30, CategoryId = 2, ImageUrl = "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&q=80", IsActive = true },
             new Product { Id = 7, Name = "ست ملحفه نخ بلند", Description = "ملحفه ۲۰۰ رشته نخ بلند مصری، نرم و بادوام", Price = 650_000, Stock = 20, CategoryId = 3, ImageUrl = "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400&q=80", IsActive = true },
             new Product { Id = 8, Name = "عینک آفتابی UV400", Description = "عینک آفتابی با فریم فلزی سبک و لنز پلاریزه UV400", Price = 420_000, Stock = 35, CategoryId = 1, ImageUrl = "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&q=80", IsActive = true }
+        );
+
+        builder.Entity<SiteSettings>().HasData(new SiteSettings { Id = 1 });
+
+        builder.Entity<Testimonial>().HasData(
+            new Testimonial { Id = 1, Name = "سارا محمدی", Role = "خریدار هدفون پرو", Text = "هدفونم رو از اینجا خریدم، کیفیت بی‌نظیره. ارسال هم خیلی سریع بود. قطعاً دوباره خرید می‌کنم.", Stars = 5, Featured = false, SortOrder = 1 },
+            new Testimonial { Id = 2, Name = "علی رضایی", Role = "خریدار ساعت هوشمند", Text = "ساعت هوشمندی که خریدم دقیقاً همونی بود که توی سایت دیده بودم. بسته‌بندی عالی، کالای اصل.", Stars = 5, Featured = true, SortOrder = 2 },
+            new Testimonial { Id = 3, Name = "مریم کریمی", Role = "مشتری دائمی", Text = "پشتیبانی خوبی دارن. وقتی سوال داشتم سریع جواب دادن و مشکلم حل شد.", Stars = 4, Featured = false, SortOrder = 3 }
         );
     }
 }

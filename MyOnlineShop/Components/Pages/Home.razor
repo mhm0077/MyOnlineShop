@@ -1,351 +1,350 @@
 @page "/"
 @inject ProductService ProductService
+@inject SiteContentService ContentService
 @rendermode InteractiveAuto
 
 <PageTitle>فروشگاه من - صفحه اصلی</PageTitle>
 
-<!-- ===== HERO ===== -->
-<section class="hero3">
-    <div class="hero3-noise"></div>
-    <div class="hero3-glow hero3-glow-1"></div>
-    <div class="hero3-glow hero3-glow-2"></div>
-
-    <div class="container position-relative" style="z-index:2">
-        <div class="hero3-inner">
-
-            <!-- چپ: متن -->
-            <div class="hero3-text">
-                <div class="hero3-badge">
-                    <span class="hero3-badge-dot"></span>
-                    تازه‌ترین محصولات آماده ارسالند
-                </div>
-
-                <h1 class="hero3-title">
-                    خرید هوشمند،<br />
-                    <span class="hero3-accent">تجربه‌ای متفاوت</span>
-                </h1>
-
-                <p class="hero3-desc">
-                    بهترین برندها، قیمت منصفانه، ارسال سریع به سراسر کشور
-                </p>
-
-                <div class="hero3-actions">
-                    <a href="/products" class="hero3-btn-primary">
-                        شروع خرید <i class="bi bi-arrow-left"></i>
-                    </a>
-                    <a href="/products" class="hero3-btn-ghost">
-                        محصولات جدید
-                    </a>
-                </div>
-
-                <div class="hero3-stats">
-                    <div class="hero3-stat">
-                        <div class="hero3-stat-num">+۵۰۰</div>
-                        <div class="hero3-stat-label">محصول</div>
-                    </div>
-                    <div class="hero3-stat-sep"></div>
-                    <div class="hero3-stat">
-                        <div class="hero3-stat-num">+۲k</div>
-                        <div class="hero3-stat-label">مشتری راضی</div>
-                    </div>
-                    <div class="hero3-stat-sep"></div>
-                    <div class="hero3-stat">
-                        <div class="hero3-stat-num">۷ روز</div>
-                        <div class="hero3-stat-label">ضمانت بازگشت</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- راست: کارت‌های شناور -->
-            <div class="hero3-visual d-none d-lg-flex">
-                <div class="hero3-product-card">
-                    <div class="hero3-pc-img"><i class="bi bi-headphones"></i></div>
-                    <div class="hero3-pc-info">
-                        <div class="hero3-pc-name">هدفون پرو</div>
-                        <div class="hero3-pc-price">۱,۸۵۰,۰۰۰ تومان</div>
-                    </div>
-                    <div class="hero3-pc-badge">جدید</div>
-                </div>
-
-                <div class="hero3-pill hero3-pill-1">
-                    <i class="bi bi-truck-front-fill"></i> ارسال رایگان
-                </div>
-                <div class="hero3-pill hero3-pill-2">
-                    <i class="bi bi-shield-fill-check"></i> ضمانت اصالت
-                </div>
-                <div class="hero3-rating">
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                    <span>۴.۹</span>
-                </div>
-            </div>
-
-        </div>
+@if (_settings == null)
+{
+    <div class="text-center py-5">
+        <div class="spinner-border text-olive" role="status"></div>
     </div>
+}
+else
+{
+    <!-- ===== HERO ===== -->
+    <section class="hero3">
+        <div class="hero3-noise"></div>
+        <div class="hero3-glow hero3-glow-1"></div>
+        <div class="hero3-glow hero3-glow-2"></div>
 
-    <div class="hero3-wave">
-        <svg viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#FAF7F2"/>
-        </svg>
-    </div>
-</section>
+        <div class="container position-relative" style="z-index:2">
+            <div class="hero3-inner">
 
-<!-- ===== FEATURES STRIP ===== -->
-<section class="features-strip">
-    <div class="container">
-        <div class="features-strip-inner">
-            <div class="fstrip-item">
-                <div class="fstrip-icon"><i class="bi bi-truck"></i></div>
-                <div>
-                    <div class="fstrip-title">ارسال سریع</div>
-                    <div class="fstrip-sub">سراسر کشور</div>
+                <!-- چپ: متن -->
+                <div class="hero3-text">
+                    <div class="hero3-badge">
+                        <span class="hero3-badge-dot"></span>
+                        @_settings.HeroBadge
+                    </div>
+
+                    <h1 class="hero3-title">
+                        @_settings.HeroTitle<br />
+                        <span class="hero3-accent">@_settings.HeroAccent</span>
+                    </h1>
+
+                    <p class="hero3-desc">
+                        @_settings.HeroDesc
+                    </p>
+
+                    <div class="hero3-actions">
+                        <a href="/products" class="hero3-btn-primary">
+                            @_settings.HeroPrimaryBtnText <i class="bi bi-arrow-left"></i>
+                        </a>
+                        <a href="/products" class="hero3-btn-ghost">
+                            @_settings.HeroGhostBtnText
+                        </a>
+                    </div>
+
+                    <div class="hero3-stats">
+                        <div class="hero3-stat">
+                            <div class="hero3-stat-num">@_settings.Stat1Num</div>
+                            <div class="hero3-stat-label">@_settings.Stat1Label</div>
+                        </div>
+                        <div class="hero3-stat-sep"></div>
+                        <div class="hero3-stat">
+                            <div class="hero3-stat-num">@_settings.Stat2Num</div>
+                            <div class="hero3-stat-label">@_settings.Stat2Label</div>
+                        </div>
+                        <div class="hero3-stat-sep"></div>
+                        <div class="hero3-stat">
+                            <div class="hero3-stat-num">@_settings.Stat3Num</div>
+                            <div class="hero3-stat-label">@_settings.Stat3Label</div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="fstrip-sep"></div>
-            <div class="fstrip-item">
-                <div class="fstrip-icon"><i class="bi bi-shield-check"></i></div>
-                <div>
-                    <div class="fstrip-title">ضمانت اصالت</div>
-                    <div class="fstrip-sub">تمامی کالاها</div>
+
+                <!-- راست: کارت‌های شناور -->
+                <div class="hero3-visual d-none d-lg-flex">
+                    <div class="hero3-product-card">
+                        <div class="hero3-pc-img"><i class="bi bi-headphones"></i></div>
+                        <div class="hero3-pc-info">
+                            <div class="hero3-pc-name">هدفون پرو</div>
+                            <div class="hero3-pc-price">۱,۸۵۰,۰۰۰ تومان</div>
+                        </div>
+                        <div class="hero3-pc-badge">جدید</div>
+                    </div>
+
+                    <div class="hero3-pill hero3-pill-1">
+                        <i class="bi bi-truck-front-fill"></i> ارسال رایگان
+                    </div>
+                    <div class="hero3-pill hero3-pill-2">
+                        <i class="bi bi-shield-fill-check"></i> ضمانت اصالت
+                    </div>
+                    <div class="hero3-rating">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <span>۴.۹</span>
+                    </div>
                 </div>
-            </div>
-            <div class="fstrip-sep"></div>
-            <div class="fstrip-item">
-                <div class="fstrip-icon"><i class="bi bi-arrow-return-left"></i></div>
-                <div>
-                    <div class="fstrip-title">بازگشت ۷ روزه</div>
-                    <div class="fstrip-sub">بدون دردسر</div>
-                </div>
-            </div>
-            <div class="fstrip-sep"></div>
-            <div class="fstrip-item">
-                <div class="fstrip-icon"><i class="bi bi-headset"></i></div>
-                <div>
-                    <div class="fstrip-title">پشتیبانی ۲۴/۷</div>
-                    <div class="fstrip-sub">همیشه در کنارتان</div>
-                </div>
+
             </div>
         </div>
-    </div>
-</section>
 
-<!-- ===== CATEGORIES ===== -->
-<section class="cat-section">
-    <div class="container">
-        <div class="section-header2 mb-5">
-            <div>
-                <div class="section-tag">دسته‌بندی‌ها</div>
-                <h2 class="section-heading">دنبال چی می‌گردید؟</h2>
-            </div>
-            <a href="/products" class="btn btn-outline-olive btn-sm">مشاهده همه</a>
+        <div class="hero3-wave">
+            <svg viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#FAF7F2"/>
+            </svg>
         </div>
-        <div class="cat-grid">
-            @if (_categories != null)
-            {
-                @for (int i = 0; i < _categories.Count; i++)
+    </section>
+
+    <!-- ===== FEATURES STRIP ===== -->
+    <section class="features-strip">
+        <div class="container">
+            <div class="features-strip-inner">
+                <div class="fstrip-item">
+                    <div class="fstrip-icon"><i class="bi @_settings.Feature1Icon"></i></div>
+                    <div>
+                        <div class="fstrip-title">@_settings.Feature1Title</div>
+                        <div class="fstrip-sub">@_settings.Feature1Sub</div>
+                    </div>
+                </div>
+                <div class="fstrip-sep"></div>
+                <div class="fstrip-item">
+                    <div class="fstrip-icon"><i class="bi @_settings.Feature2Icon"></i></div>
+                    <div>
+                        <div class="fstrip-title">@_settings.Feature2Title</div>
+                        <div class="fstrip-sub">@_settings.Feature2Sub</div>
+                    </div>
+                </div>
+                <div class="fstrip-sep"></div>
+                <div class="fstrip-item">
+                    <div class="fstrip-icon"><i class="bi @_settings.Feature3Icon"></i></div>
+                    <div>
+                        <div class="fstrip-title">@_settings.Feature3Title</div>
+                        <div class="fstrip-sub">@_settings.Feature3Sub</div>
+                    </div>
+                </div>
+                <div class="fstrip-sep"></div>
+                <div class="fstrip-item">
+                    <div class="fstrip-icon"><i class="bi @_settings.Feature4Icon"></i></div>
+                    <div>
+                        <div class="fstrip-title">@_settings.Feature4Title</div>
+                        <div class="fstrip-sub">@_settings.Feature4Sub</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CATEGORIES ===== -->
+    <section class="cat-section">
+        <div class="container">
+            <div class="section-header2 mb-5">
+                <div>
+                    <div class="section-tag">دسته‌بندی‌ها</div>
+                    <h2 class="section-heading">دنبال چی می‌گردید؟</h2>
+                </div>
+                <a href="/products" class="btn btn-outline-olive btn-sm">مشاهده همه</a>
+            </div>
+            <div class="cat-grid">
+                @if (_categories != null)
                 {
-                    var cat = _categories[i];
-                    var idx = i;
-                    <a href="/products?cat=@cat.Id" class="cat-tile cat-tile--@(idx % 3)">
-                        <div class="cat-tile-bg"></div>
-                        <div class="cat-tile-icon">
-                            @if (cat.Name == "پوشاک") { <i class="bi bi-bag-heart"></i> }
-                            else if (cat.Name == "الکترونیک") { <i class="bi bi-cpu-fill"></i> }
-                            else { <i class="bi bi-house-heart"></i> }
-                        </div>
-                        <div class="cat-tile-content">
-                            <div class="cat-tile-name">@cat.Name</div>
-                            <div class="cat-tile-desc">@cat.Description</div>
-                        </div>
-                        <div class="cat-tile-cta">
-                            خرید کنید <i class="bi bi-arrow-left ms-1"></i>
-                        </div>
-                    </a>
+                    @for (int i = 0; i < _categories.Count; i++)
+                    {
+                        var cat = _categories[i];
+                        var idx = i;
+                        <a href="/products?cat=@cat.Id" class="cat-tile cat-tile--@(idx % 3)">
+                            <div class="cat-tile-bg"></div>
+                            <div class="cat-tile-icon">
+                                @if (cat.Name == "پوشاک") { <i class="bi bi-bag-heart"></i> }
+                                else if (cat.Name == "الکترونیک") { <i class="bi bi-cpu-fill"></i> }
+                                else { <i class="bi bi-house-heart"></i> }
+                            </div>
+                            <div class="cat-tile-content">
+                                <div class="cat-tile-name">@cat.Name</div>
+                                <div class="cat-tile-desc">@cat.Description</div>
+                            </div>
+                            <div class="cat-tile-cta">
+                                خرید کنید <i class="bi bi-arrow-left ms-1"></i>
+                            </div>
+                        </a>
+                    }
                 }
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== NEW PRODUCTS ===== -->
+    <section class="py-6 bg-cream-light">
+        <div class="container">
+            <div class="section-header2 mb-5">
+                <div>
+                    <div class="section-tag">جدیدترین‌ها</div>
+                    <h2 class="section-heading">محصولات تازه</h2>
+                </div>
+                <a href="/products" class="btn btn-outline-olive btn-sm">مشاهده همه</a>
+            </div>
+
+            @if (_products == null)
+            {
+                <div class="text-center py-5">
+                    <div class="spinner-border text-olive" role="status"></div>
+                </div>
             }
-        </div>
-    </div>
-</section>
-
-<!-- ===== NEW PRODUCTS ===== -->
-<section class="py-6 bg-cream-light">
-    <div class="container">
-        <div class="section-header2 mb-5">
-            <div>
-                <div class="section-tag">جدیدترین‌ها</div>
-                <h2 class="section-heading">محصولات تازه</h2>
-            </div>
-            <a href="/products" class="btn btn-outline-olive btn-sm">مشاهده همه</a>
-        </div>
-
-        @if (_products == null)
-        {
-            <div class="text-center py-5">
-                <div class="spinner-border text-olive" role="status"></div>
-            </div>
-        }
-        else if (!_products.Any())
-        {
-            <div class="empty-state">
-                <i class="bi bi-box-seam"></i>
-                <p>هنوز محصولی اضافه نشده</p>
-                <a href="/admin/products/create" class="btn btn-olive btn-sm">افزودن محصول</a>
-            </div>
-        }
-        else
-        {
-            <div class="row g-4">
-                @foreach (var product in _products.Take(8))
-                {
-                    <div class="col-6 col-md-4 col-lg-3">
-                        <div class="product-card2">
-                            <a href="/products/@product.Id" class="product-card2-img-wrap">
-                                @if (!string.IsNullOrEmpty(product.ImageUrl))
-                                {
-                                    <img src="@product.ImageUrl" alt="@product.Name" class="product-img" />
-                                }
-                                else
-                                {
-                                    <div class="product-img-placeholder">
-                                        <i class="bi bi-image"></i>
+            else if (!_products.Any())
+            {
+                <div class="empty-state">
+                    <i class="bi bi-box-seam"></i>
+                    <p>هنوز محصولی اضافه نشده</p>
+                    <a href="/admin/products/create" class="btn btn-olive btn-sm">افزودن محصول</a>
+                </div>
+            }
+            else
+            {
+                <div class="row g-4">
+                    @foreach (var product in _products.Take(8))
+                    {
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="product-card2">
+                                <a href="/products/@product.Id" class="product-card2-img-wrap">
+                                    @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                    {
+                                        <img src="@product.ImageUrl" alt="@product.Name" class="product-img" />
+                                    }
+                                    else
+                                    {
+                                        <div class="product-img-placeholder">
+                                            <i class="bi bi-image"></i>
+                                        </div>
+                                    }
+                                    <div class="product-card2-overlay">
+                                        <span><i class="bi bi-eye me-1"></i>مشاهده</span>
                                     </div>
-                                }
-                                <div class="product-card2-overlay">
-                                    <span><i class="bi bi-eye me-1"></i>مشاهده</span>
-                                </div>
-                            </a>
-                            <div class="product-card2-body">
-                                <span class="product-category">@product.Category.Name</span>
-                                <h6 class="product-name">@product.Name</h6>
-                                <div class="product-footer">
-                                    <span class="product-price">@product.Price.ToString("N0") <small>تومان</small></span>
-                                    <a href="/products/@product.Id" class="btn-add-cart">
-                                        <i class="bi bi-cart-plus"></i>
-                                    </a>
+                                </a>
+                                <div class="product-card2-body">
+                                    <span class="product-category">@product.Category.Name</span>
+                                    <h6 class="product-name">@product.Name</h6>
+                                    <div class="product-footer">
+                                        <span class="product-price">@product.Price.ToString("N0") <small>تومان</small></span>
+                                        <a href="/products/@product.Id" class="btn-add-cart">
+                                            <i class="bi bi-cart-plus"></i>
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                }
-            </div>
-        }
-    </div>
-</section>
+                    }
+                </div>
+            }
+        </div>
+    </section>
 
-<!-- ===== WHY US ===== -->
-<section class="py-6">
-    <div class="container">
-        <div class="section-header2 mb-5">
-            <div>
-                <div class="section-tag">چرا m2studio؟</div>
-                <h2 class="section-heading">تفاوت ما در خدمت است</h2>
+    <!-- ===== WHY US ===== -->
+    <section class="py-6">
+        <div class="container">
+            <div class="section-header2 mb-5">
+                <div>
+                    <div class="section-tag">چرا m2studio؟</div>
+                    <h2 class="section-heading">تفاوت ما در خدمت است</h2>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="why-card">
+                        <div class="why-icon"><i class="bi @_settings.Why1Icon"></i></div>
+                        <h5>@_settings.Why1Title</h5>
+                        <p>@_settings.Why1Desc</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="why-card why-card--featured">
+                        <div class="why-icon"><i class="bi @_settings.Why2Icon"></i></div>
+                        <h5>@_settings.Why2Title</h5>
+                        <p>@_settings.Why2Desc</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="why-card">
+                        <div class="why-icon"><i class="bi @_settings.Why3Icon"></i></div>
+                        <h5>@_settings.Why3Title</h5>
+                        <p>@_settings.Why3Desc</p>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="why-card">
-                    <div class="why-icon"><i class="bi bi-lightning-charge-fill"></i></div>
-                    <h5>پردازش سریع</h5>
-                    <p>سفارش‌ها در کمتر از ۲۴ ساعت پردازش و ارسال می‌شوند</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="why-card why-card--featured">
-                    <div class="why-icon"><i class="bi bi-patch-check-fill"></i></div>
-                    <h5>کالای اصل</h5>
-                    <p>تمام محصولات دارای گارانتی اصالت هستند یا پول شما برمی‌گردد</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="why-card">
-                    <div class="why-icon"><i class="bi bi-chat-dots-fill"></i></div>
-                    <h5>پشتیبانی واقعی</h5>
-                    <p>تیم پشتیبانی ما هر روز هفته پاسخگوی سوال‌های شماست</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+    </section>
 
-<!-- ===== TESTIMONIALS ===== -->
-<section class="py-6 bg-cream-light">
-    <div class="container">
-        <div class="section-header2 mb-5">
-            <div>
-                <div class="section-tag">نظرات مشتریان</div>
-                <h2 class="section-heading">آن‌ها چه می‌گویند</h2>
-            </div>
-        </div>
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="testimonial-card">
-                    <div class="testi-stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
-                    <p class="testi-text">«هدفونم رو از اینجا خریدم، کیفیت بی‌نظیره. ارسال هم خیلی سریع بود. قطعاً دوباره خرید می‌کنم.»</p>
-                    <div class="testi-author">
-                        <div class="testi-avatar">س</div>
-                        <div>
-                            <div class="testi-name">سارا محمدی</div>
-                            <div class="testi-role">خریدار هدفون پرو</div>
-                        </div>
+    <!-- ===== TESTIMONIALS ===== -->
+    @if (_testimonials != null && _testimonials.Any())
+    {
+        <section class="py-6 bg-cream-light">
+            <div class="container">
+                <div class="section-header2 mb-5">
+                    <div>
+                        <div class="section-tag">نظرات مشتریان</div>
+                        <h2 class="section-heading">آن‌ها چه می‌گویند</h2>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="testimonial-card testimonial-card--featured">
-                    <div class="testi-stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
-                    <p class="testi-text">«ساعت هوشمندی که خریدم دقیقاً همونی بود که توی سایت دیده بودم. بسته‌بندی عالی، کالای اصل.»</p>
-                    <div class="testi-author">
-                        <div class="testi-avatar">ع</div>
-                        <div>
-                            <div class="testi-name">علی رضایی</div>
-                            <div class="testi-role">خریدار ساعت هوشمند</div>
+                <div class="row g-4">
+                    @foreach (var t in _testimonials)
+                    {
+                        <div class="col-md-4">
+                            <div class="testimonial-card @(t.Featured ? "testimonial-card--featured" : "")">
+                                <div class="testi-stars">
+                                    @for (int s = 0; s < t.Stars; s++)
+                                    {
+                                        <i class="bi bi-star-fill"></i>
+                                    }
+                                </div>
+                                <p class="testi-text">«@t.Text»</p>
+                                <div class="testi-author">
+                                    <div class="testi-avatar">@(t.Name.Length > 0 ? t.Name[0].ToString() : "؟")</div>
+                                    <div>
+                                        <div class="testi-name">@t.Name</div>
+                                        <div class="testi-role">@t.Role</div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                    }
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="testimonial-card">
-                    <div class="testi-stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i></div>
-                    <p class="testi-text">«پشتیبانی خوبی دارن. وقتی سوال داشتم سریع جواب دادن و مشکلم حل شد.»</p>
-                    <div class="testi-author">
-                        <div class="testi-avatar">م</div>
-                        <div>
-                            <div class="testi-name">مریم کریمی</div>
-                            <div class="testi-role">مشتری دائمی</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+        </section>
+    }
 
-<!-- ===== BANNER CTA ===== -->
-<section class="cta-banner">
-    <div class="container">
-        <div class="cta-inner">
-            <div class="cta-text">
-                <h3>اولین خرید خود را با تخفیف ویژه تجربه کنید</h3>
-                <p>همین حالا ثبت‌نام کنید و از ۱۰٪ تخفیف روی اولین سفارش بهره‌مند شوید</p>
-            </div>
-            <div class="cta-actions">
-                <a href="/Account/Register" class="btn btn-cta-primary">ثبت‌نام رایگان</a>
-                <a href="/products" class="btn btn-cta-ghost">خرید بدون ثبت‌نام</a>
+    <!-- ===== BANNER CTA ===== -->
+    <section class="cta-banner">
+        <div class="container">
+            <div class="cta-inner">
+                <div class="cta-text">
+                    <h3>@_settings.CtaTitle</h3>
+                    <p>@_settings.CtaDesc</p>
+                </div>
+                <div class="cta-actions">
+                    <a href="/Account/Register" class="btn btn-cta-primary">ثبت‌نام رایگان</a>
+                    <a href="/products" class="btn btn-cta-ghost">خرید بدون ثبت‌نام</a>
+                </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
+}
 
 @code {
     private List<MyOnlineShop.Models.Product>? _products;
     private List<MyOnlineShop.Models.Category>? _categories;
+    private MyOnlineShop.Models.SiteSettings? _settings;
+    private List<MyOnlineShop.Models.Testimonial>? _testimonials;
 
     protected override async Task OnInitializedAsync()
     {
         _products = await ProductService.GetAllAsync();
         _categories = await ProductService.GetCategoriesAsync();
+        _settings = await ContentService.GetSettingsAsync();
+        _testimonials = await ContentService.GetTestimonialsAsync();
     }
 }

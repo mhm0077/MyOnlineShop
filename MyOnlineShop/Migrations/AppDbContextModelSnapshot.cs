@@ -449,7 +449,7 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 1,
                             CategoryId = 2,
-                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(2134),
+                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(5830),
                             Description = "هدفون حرفه‌ای با کیفیت صدای عالی و باتری ۳۰ ساعته",
                             ImageUrl = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80",
                             IsActive = true,
@@ -461,7 +461,7 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 2,
                             CategoryId = 2,
-                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(3190),
+                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(6868),
                             Description = "ساعت هوشمند ضدآب با صفحه AMOLED و ردیاب سلامتی",
                             ImageUrl = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80",
                             IsActive = true,
@@ -473,7 +473,7 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 3,
                             CategoryId = 1,
-                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(3194),
+                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(6872),
                             Description = "تی‌شرت ۱۰۰٪ پنبه با طراحی مدرن، مناسب برای روزهای گرم",
                             ImageUrl = "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&q=80",
                             IsActive = true,
@@ -485,7 +485,7 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 4,
                             CategoryId = 1,
-                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(3196),
+                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(6874),
                             Description = "کیف زنانه از چرم طبیعی با طراحی ایرانی و دوخت دست",
                             ImageUrl = "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400&q=80",
                             IsActive = true,
@@ -497,7 +497,7 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 5,
                             CategoryId = 3,
-                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(3198),
+                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(6876),
                             Description = "ماگ دوجداره با طرح‌های اکسکلوسیو، ظرفیت ۴۰۰ میلی‌لیتر",
                             ImageUrl = "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=400&q=80",
                             IsActive = true,
@@ -509,7 +509,7 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 6,
                             CategoryId = 2,
-                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(3199),
+                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(6878),
                             Description = "اسپیکر قابل حمل با صدای ۳۶۰ درجه و باتری ۱۲ ساعته",
                             ImageUrl = "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&q=80",
                             IsActive = true,
@@ -521,7 +521,7 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 7,
                             CategoryId = 3,
-                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(3201),
+                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(6890),
                             Description = "ملحفه ۲۰۰ رشته نخ بلند مصری، نرم و بادوام",
                             ImageUrl = "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400&q=80",
                             IsActive = true,
@@ -533,13 +533,273 @@ namespace MyOnlineShop.Migrations
                         {
                             Id = 8,
                             CategoryId = 1,
-                            CreatedAt = new DateTime(2026, 6, 13, 7, 13, 51, 465, DateTimeKind.Utc).AddTicks(3203),
+                            CreatedAt = new DateTime(2026, 6, 16, 14, 2, 8, 823, DateTimeKind.Utc).AddTicks(6892),
                             Description = "عینک آفتابی با فریم فلزی سبک و لنز پلاریزه UV400",
                             ImageUrl = "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&q=80",
                             IsActive = true,
                             Name = "عینک آفتابی UV400",
                             Price = 420000m,
                             Stock = 35
+                        });
+                });
+
+            modelBuilder.Entity("MyOnlineShop.Models.SiteSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CtaDesc")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CtaTitle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Feature1Icon")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Feature1Sub")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Feature1Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Feature2Icon")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Feature2Sub")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Feature2Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Feature3Icon")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Feature3Sub")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Feature3Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Feature4Icon")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Feature4Sub")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Feature4Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeroAccent")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeroBadge")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeroDesc")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeroGhostBtnText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeroPrimaryBtnText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeroTitle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Stat1Label")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Stat1Num")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Stat2Label")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Stat2Num")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Stat3Label")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Stat3Num")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Why1Desc")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Why1Icon")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Why1Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Why2Desc")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Why2Icon")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Why2Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Why3Desc")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Why3Icon")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Why3Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SiteSettings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CtaDesc = "همین حالا ثبت‌نام کنید و از ۱۰٪ تخفیف روی اولین سفارش بهره‌مند شوید",
+                            CtaTitle = "اولین خرید خود را با تخفیف ویژه تجربه کنید",
+                            Feature1Icon = "bi-truck",
+                            Feature1Sub = "سراسر کشور",
+                            Feature1Title = "ارسال سریع",
+                            Feature2Icon = "bi-shield-check",
+                            Feature2Sub = "تمامی کالاها",
+                            Feature2Title = "ضمانت اصالت",
+                            Feature3Icon = "bi-arrow-return-left",
+                            Feature3Sub = "بدون دردسر",
+                            Feature3Title = "بازگشت ۷ روزه",
+                            Feature4Icon = "bi-headset",
+                            Feature4Sub = "همیشه در کنارتان",
+                            Feature4Title = "پشتیبانی ۲۴/۷",
+                            HeroAccent = "تجربه‌ای متفاوت",
+                            HeroBadge = "تازه‌ترین محصولات آماده ارسالند",
+                            HeroDesc = "بهترین برندها، قیمت منصفانه، ارسال سریع به سراسر کشور",
+                            HeroGhostBtnText = "محصولات جدید",
+                            HeroPrimaryBtnText = "شروع خرید",
+                            HeroTitle = "خرید هوشمند،",
+                            Stat1Label = "محصول",
+                            Stat1Num = "+۵۰۰",
+                            Stat2Label = "مشتری راضی",
+                            Stat2Num = "+۲k",
+                            Stat3Label = "ضمانت بازگشت",
+                            Stat3Num = "۷ روز",
+                            Why1Desc = "سفارش‌ها در کمتر از ۲۴ ساعت پردازش و ارسال می‌شوند",
+                            Why1Icon = "bi-lightning-charge-fill",
+                            Why1Title = "پردازش سریع",
+                            Why2Desc = "تمام محصولات دارای گارانتی اصالت هستند یا پول شما برمی‌گردد",
+                            Why2Icon = "bi-patch-check-fill",
+                            Why2Title = "کالای اصل",
+                            Why3Desc = "تیم پشتیبانی ما هر روز هفته پاسخگوی سوال‌های شماست",
+                            Why3Icon = "bi-chat-dots-fill",
+                            Why3Title = "پشتیبانی واقعی"
+                        });
+                });
+
+            modelBuilder.Entity("MyOnlineShop.Models.Testimonial", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Featured")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Stars")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Testimonials");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Featured = false,
+                            Name = "سارا محمدی",
+                            Role = "خریدار هدفون پرو",
+                            SortOrder = 1,
+                            Stars = 5,
+                            Text = "هدفونم رو از اینجا خریدم، کیفیت بی‌نظیره. ارسال هم خیلی سریع بود. قطعاً دوباره خرید می‌کنم."
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Featured = true,
+                            Name = "علی رضایی",
+                            Role = "خریدار ساعت هوشمند",
+                            SortOrder = 2,
+                            Stars = 5,
+                            Text = "ساعت هوشمندی که خریدم دقیقاً همونی بود که توی سایت دیده بودم. بسته‌بندی عالی، کالای اصل."
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Featured = false,
+                            Name = "مریم کریمی",
+                            Role = "مشتری دائمی",
+                            SortOrder = 3,
+                            Stars = 4,
+                            Text = "پشتیبانی خوبی دارن. وقتی سوال داشتم سریع جواب دادن و مشکلم حل شد."
                         });
                 });
 
