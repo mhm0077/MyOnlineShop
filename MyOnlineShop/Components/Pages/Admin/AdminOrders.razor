@@ -1,0 +1,270 @@
+@page "/admin/orders"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+@inject OrderService OrderService
+@attribute [Authorize(Roles = "Admin")]
+@layout AdminLayout
+@rendermode InteractiveServer
+
+<PageTitle>سفارش‌ها - پنل مدیریت</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="page-title mb-0"><i class="bi bi-receipt me-2"></i>سفارش‌ها</h4>
+    <span class="badge bg-olive-soft text-olive fs-6 px-3 py-2">@(_orders?.Count ?? 0) سفارش</span>
+</div>
+
+<!-- Stat cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="order-stat-card">
+            <div class="order-stat-num">@(_orders?.Count(o => o.Status == OrderStatus.Pending) ?? 0)</div>
+            <div class="order-stat-label">در انتظار تأیید</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="order-stat-card">
+            <div class="order-stat-num">@(_orders?.Count(o => o.Status == OrderStatus.Processing) ?? 0)</div>
+            <div class="order-stat-label">در حال پردازش</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="order-stat-card">
+            <div class="order-stat-num">@(_orders?.Count(o => o.Status == OrderStatus.Shipped) ?? 0)</div>
+            <div class="order-stat-label">ارسال شده</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="order-stat-card order-stat-card--success">
+            <div class="order-stat-num">@(_orders?.Count(o => o.Status == OrderStatus.Delivered) ?? 0)</div>
+            <div class="order-stat-label">تحویل داده شده</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-bar mb-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-md-5">
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control" placeholder="جستجو بر اساس شماره سفارش، نام یا ایمیل مشتری..."
+                       @bind="_search" @bind:event="oninput" @onkeyup="Filter" />
+            </div>
+        </div>
+        <div class="col-md-4">
+            <select class="form-select" @bind="_statusFilter" @bind:after="Filter">
+                <option value="">همه وضعیت‌ها</option>
+                <option value="Pending">در انتظار تأیید</option>
+                <option value="Processing">در حال پردازش</option>
+                <option value="Shipped">ارسال شده</option>
+                <option value="Delivered">تحویل داده شده</option>
+                <option value="Cancelled">لغو شده</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+@if (_selected != null)
+{
+    <div class="modal-overlay" @onclick="() => _selected = null">
+        <div class="customer-detail-modal" style="max-width:640px" @onclick:stopPropagation>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="mb-0 fw-bold">سفارش #@_selected.Id</h5>
+                <button class="btn-icon" @onclick="() => _selected = null"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <div class="info-list mb-3">
+                <div class="info-list-item">
+                    <i class="bi bi-person"></i>
+                    <span class="info-list-label">مشتری</span>
+                    <span class="info-list-value">@(_selected.User?.FullName ?? "—") (@_selected.User?.Email)</span>
+                </div>
+                <div class="info-list-item">
+                    <i class="bi bi-telephone"></i>
+                    <span class="info-list-label">موبایل</span>
+                    <span class="info-list-value">@(_selected.User?.PhoneNumber ?? "—")</span>
+                </div>
+                <div class="info-list-item">
+                    <i class="bi bi-geo-alt"></i>
+                    <span class="info-list-label">آدرس ارسال</span>
+                    <span class="info-list-value">@(_selected.ShippingAddress ?? "—")</span>
+                </div>
+                <div class="info-list-item">
+                    <i class="bi bi-calendar3"></i>
+                    <span class="info-list-label">تاریخ ثبت</span>
+                    <span class="info-list-value">@_selected.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd - HH:mm")</span>
+                </div>
+                @if (!string.IsNullOrEmpty(_selected.Notes))
+                {
+                    <div class="info-list-item">
+                        <i class="bi bi-chat-text"></i>
+                        <span class="info-list-label">یادداشت</span>
+                        <span class="info-list-value">@_selected.Notes</span>
+                    </div>
+                }
+            </div>
+
+            <div class="order-items-table mb-3">
+                <div class="order-items-head">
+                    <span>محصول</span>
+                    <span>تعداد</span>
+                    <span>قیمت واحد</span>
+                    <span>جمع</span>
+                </div>
+                @foreach (var item in _selected.OrderItems)
+                {
+                    <div class="order-item-row">
+                        <span class="fw-semibold">@(item.Product?.Name ?? "محصول حذف‌شده")</span>
+                        <span class="text-center">×@item.Quantity</span>
+                        <span class="text-center text-muted">@item.UnitPrice.ToString("N0")</span>
+                        <span class="fw-semibold text-olive">@((item.UnitPrice * item.Quantity).ToString("N0"))</span>
+                    </div>
+                }
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4 pt-2" style="border-top:1px solid var(--border)">
+                <span class="text-muted small">مجموع سفارش</span>
+                <span class="fw-bold text-olive fs-5">@_selected.TotalAmount.ToString("N0") تومان</span>
+            </div>
+
+            <label class="form-label">تغییر وضعیت سفارش</label>
+            <div class="d-flex gap-2 flex-wrap">
+                @foreach (var status in Enum.GetValues<OrderStatus>())
+                {
+                    <button class="btn btn-sm @(_selected.Status == status ? "btn-olive" : "btn-outline-olive")"
+                            @onclick="() => ChangeStatus(_selected, status)">
+                        @GetStatusLabel(status)
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<div class="admin-card">
+    <div class="admin-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover admin-table mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>مشتری</th>
+                        <th>تاریخ</th>
+                        <th>تعداد کالا</th>
+                        <th>مبلغ</th>
+                        <th>وضعیت</th>
+                        <th>جزئیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (_filtered == null)
+                    {
+                        <tr><td colspan="7" class="text-center py-4"><div class="spinner-border text-olive"></div></td></tr>
+                    }
+                    else if (!_filtered.Any())
+                    {
+                        <tr><td colspan="7" class="text-center py-4 text-muted">سفارشی یافت نشد</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var o in _filtered)
+                        {
+                            <tr>
+                                <td class="fw-semibold">#@o.Id</td>
+                                <td>
+                                    <div class="fw-semibold small">@(o.User?.FullName ?? "—")</div>
+                                    <div class="text-muted" style="font-size:.75rem">@o.User?.Email</div>
+                                </td>
+                                <td class="small text-muted">@o.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
+                                <td><span class="badge bg-olive-soft text-olive">@o.OrderItems.Sum(i => i.Quantity)</span></td>
+                                <td class="fw-semibold text-olive small">@o.TotalAmount.ToString("N0")</td>
+                                <td>
+                                    <select class="form-select form-select-sm status-select @GetStatusClass(o.Status)"
+                                            value="@o.Status" @onchange="e => ChangeStatus(o, Enum.Parse<OrderStatus>(e.Value!.ToString()!))">
+                                        @foreach (var status in Enum.GetValues<OrderStatus>())
+                                        {
+                                            <option value="@status">@GetStatusLabel(status)</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    <button class="btn btn-outline-olive btn-xs" @onclick="() => _selected = o">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Order>? _orders;
+    private List<Order>? _filtered;
+    private Order? _selected;
+    private string _search = string.Empty;
+    private string _statusFilter = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadOrders();
+    }
+
+    private async Task LoadOrders()
+    {
+        _orders = await Db.Orders
+            .Include(o => o.User)
+            .Include(o => o.OrderItems).ThenInclude(i => i.Product)
+            .OrderByDescending(o => o.CreatedAt)
+            .ToListAsync();
+        Filter();
+    }
+
+    private void Filter()
+    {
+        var query = _orders ?? new List<Order>();
+
+        if (!string.IsNullOrWhiteSpace(_statusFilter) && Enum.TryParse<OrderStatus>(_statusFilter, out var status))
+            query = query.Where(o => o.Status == status).ToList();
+
+        if (!string.IsNullOrWhiteSpace(_search))
+            query = query.Where(o =>
+                o.Id.ToString().Contains(_search) ||
+                (o.User?.FullName?.Contains(_search) ?? false) ||
+                (o.User?.Email?.Contains(_search) ?? false)
+            ).ToList();
+
+        _filtered = query;
+    }
+
+    private async Task ChangeStatus(Order order, OrderStatus status)
+    {
+        await OrderService.UpdateStatusAsync(order.Id, status);
+        order.Status = status;
+        if (_selected != null && _selected.Id == order.Id) _selected.Status = status;
+    }
+
+    private static string GetStatusLabel(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending    => "در انتظار تأیید",
+        OrderStatus.Processing => "در حال پردازش",
+        OrderStatus.Shipped    => "ارسال شده",
+        OrderStatus.Delivered  => "تحویل داده شده",
+        OrderStatus.Cancelled  => "لغو شده",
+        _ => s.ToString()
+    };
+
+    private static string GetStatusClass(OrderStatus s) => s switch
+    {
+        OrderStatus.Pending    => "status-select-pending",
+        OrderStatus.Processing => "status-select-processing",
+        OrderStatus.Shipped    => "status-select-shipped",
+        OrderStatus.Delivered  => "status-select-delivered",
+        OrderStatus.Cancelled  => "status-select-cancelled",
+        _ => ""
+    };
+}
